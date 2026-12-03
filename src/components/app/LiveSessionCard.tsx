@@ -22,11 +22,11 @@ export type LiveSession = {
 const OPEN_BEFORE_MS = 15 * 60 * 1000;
 
 /** Film-spring card with countdown; the Join button unlocks 15 min before start. */
-export function LiveSessionCard({ s, lockedCta }: { s: LiveSession; lockedCta?: React.ReactNode }) {
+export function LiveSessionCard({ s, lockedCta, alwaysJoin }: { s: LiveSession; lockedCta?: React.ReactNode; alwaysJoin?: boolean }) {
   const start = new Date(s.starts_at).getTime();
   const end = start + s.duration_min * 60_000;
   const now = useNow();
-  const joinable = now !== null && now >= start - OPEN_BEFORE_MS && now <= end;
+  const joinable = alwaysJoin || (now !== null && now >= start - OPEN_BEFORE_MS && now <= end);
   const live = now !== null && now >= start && now <= end;
 
   return (

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Lock } from "lucide-react";
+import { ArrowRight, CalendarDays, Lock } from "lucide-react";
 import { cookies, headers } from "next/headers";
 import { after } from "next/server";
 import { requireUser } from "@/lib/access";
@@ -9,9 +9,8 @@ import { PixelEvent } from "@/components/app/MetaPixel";
 import { getSettings } from "@/lib/settings";
 import { firstName, greeting, taka, fmtDate } from "@/lib/format";
 import { StatusBanner } from "@/components/app/StatusBanner";
-import { UpNextRow } from "@/components/app/UpNextRow";
-import { MockAnnouncement, type MockInfo } from "@/components/app/MockAnnouncement";
-import type { LiveSession } from "@/components/app/LiveSessionCard";
+import { LiveSessionCard, type LiveSession } from "@/components/app/LiveSessionCard";
+import { btn } from "@/components/ui/Button";
 import { WhatsAppIcon } from "@/components/brand/WhatsAppIcon";
 import { EnrollButton } from "@/components/enroll/Enroll";
 import { Alert } from "@/components/ui/primitives";
@@ -57,7 +56,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       })
     );
   }
-  const [s, sessionsRes, lastAttemptRes, lastWatchRes, pendingRes, mistakesRes, mockRes] = await Promise.all([
+  const [s, sessionsRes, lastAttemptRes, lastWatchRes, pendingRes, mistakesRes] = await Promise.all([
     getSettings(),
     supabase.rpc("get_live_sessions", { p_include_past: false }),
     supabase
@@ -76,44 +75,12 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       ? Promise.resolve({ data: null })
       : supabase.from("orders").select("number,bkash_number").eq("status", "pending").limit(1).maybeSingle(),
     supabase.from("mistakes").select("question_id", { count: "exact", head: true }).eq("user_id", user.id).is("resolved_at", null),
-    // the latest scheduled mock (announced on Home)
-    supabase
-      .from("question_sets")
-      .select("id,title,opens_at,duration_min,results_published_at,question_set_items(count),attempts(id,submitted_at,user_id,mode)")
-      .eq("published", true)
-      .eq("hide_results", true)
-      .not("opens_at", "is", null)
-      .eq("attempts.user_id", user.id)
-      .eq("attempts.mode", "exam")
-      .order("opens_at", { ascending: false })
-      .limit(1)
-      .maybeSingle(),
   ]);
-  const m = mockRes.data as {
-    id: string;
-    title: string;
-    opens_at: string;
-    duration_min: number;
-    results_published_at: string | null;
-    question_set_items: { count: number }[];
-    attempts: { id: string; submitted_at: string | null }[];
-  } | null;
-  const mock: MockInfo | null = m
-    ? {
-        id: m.id,
-        title: m.title,
-        opens_at: m.opens_at,
-        duration_min: m.duration_min,
-        count: m.question_set_items[0]?.count ?? 0,
-        published: !!m.results_published_at,
-        attempt: m.attempts[0] ? { id: m.attempts[0].id, submitted: !!m.attempts[0].submitted_at } : null,
-      }
-    : null;
-  // eslint-disable-next-line react-hooks/purity -- server render time, used to sync the countdown
-  const serverNow = Date.now();
   const openMistakes = mistakesRes.count ?? 0;
   const pendingOrder = pendingRes.data as { number: number; bkash_number: string } | null;
-  const next = ((sessionsRes.data ?? []) as LiveSession[])[0];
+  // the next class (or the one live now); paid links stay hidden from free users and from an admin previewing the free view
+  const next = ((sessionsRes.data ?? []) as LiveSession[])
+    .map((x) => (!full && x.audience !== "all" ? { ...x, locked: true, meet_url: null } : x))[0];
   const lastAttempt = lastAttemptRes.data as { id: string; mode: string; submitted_at: string | null; question_sets: { title: string } | null } | null;
   const lastWatch = lastWatchRes.data as { recording_id: string; recordings: { title: string } | null } | null;
   const resumeMcq = lastAttempt && !lastAttempt.submitted_at && lastAttempt.question_sets;
@@ -131,10 +98,22 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       </div>
 
       {welcome === "workshop" && (
-        <Alert tone="success">You&apos;re registered for the free workshop. The Google Meet link is under &ldquo;Up next&rdquo; below.</Alert>
+        <Alert tone="success">You&apos;re registered for the free workshop. The Google Meet link is in the class card below.</Alert>
       )}
 
-      {mock && <MockAnnouncement mock={mock} serverNow={serverNow} />}
+      {/* Hero: the next live class with a direct Google Meet link (paid), or a quiet default */}
+      {next ? (
+        <LiveSessionCard s={next} alwaysJoin lockedCta={<EnrollButton s={s} email={profile.email ?? ""} />} />
+      ) : (
+        <section className="b2-film rounded-[28px] p-5 sm:p-7">
+          <span className="rounded-full bg-b2-black/40 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em]">Live classes</span>
+          <h2 className="mt-3 text-[22px] font-semibold leading-snug tracking-[-0.01em] sm:text-2xl">No class scheduled right now</h2>
+          <p className="mt-1.5 text-[15px] text-b2-flash/85">The next class date and its Google Meet link will appear here as soon as it&apos;s set.</p>
+          <Link href="/classes?tab=schedule" className={btn("white", "lg", "mt-5 w-full sm:w-auto")}>
+            <CalendarDays size={18} /> Course schedule
+          </Link>
+        </section>
+      )}
 
       {/* Only shown when something needs attention: a pending order or ended access */}
       {(pendingOrder || status === "expired") && (
@@ -203,14 +182,6 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
               </Link>
             )}
           </div>
-        </section>
-      )}
-
-      {/* Next live class / workshop: a compact row, not a hero */}
-      {next && (
-        <section>
-          <h2 className="mb-3 text-lg font-semibold">Up next</h2>
-          <UpNextRow s={next} />
         </section>
       )}
 
