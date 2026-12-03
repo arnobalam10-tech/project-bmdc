@@ -51,7 +51,8 @@ export default async function ClassesPage({ searchParams }: { searchParams: Prom
       .filter((s) => s.class_no)
       .sort((a, b) => (a.class_no ?? 0) - (b.class_no ?? 0));
     const recByCode = new Map((rData ?? []).filter((r) => r.class_code).map((r) => [r.class_code as string, r.id as string]));
-    const datedTopics = new Set(dated.map((s) => s.title));
+    // Topics already given a date. "GIT" on the poster is the curriculum's Gastroenterology class.
+    const datedTopics = new Set(dated.flatMap((s) => (s.title.startsWith("GIT") ? [s.title, "Gastroenterology"] : [s.title])));
     // Classes that have no date yet: the rest of the curriculum, numbered after the dated ones.
     let n = dated.reduce((m, s) => Math.max(m, s.class_no ?? 0), 0);
     const later = numberedSchedule()
@@ -111,7 +112,7 @@ export default async function ClassesPage({ searchParams }: { searchParams: Prom
       <>
         <PageHeader
           title="Course schedule"
-          sub="48 live online classes, 3 a week on Google Meet, 8–10 PM Bangladesh time. April 2027 batch, starting 1 December."
+          sub={`${n} live online classes, 3 a week on Google Meet, 8–10 PM Bangladesh time. April 2027 batch, starting 1 December.`}
         />
         {tabs}
         <div className="space-y-6">
