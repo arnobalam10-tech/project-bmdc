@@ -15,6 +15,8 @@ export type LiveSession = {
   duration_min: number;
   audience: "all" | "paid";
   locked: boolean;
+  class_no?: number | null;
+  teacher?: string | null;
 };
 
 const OPEN_BEFORE_MS = 15 * 60 * 1000;

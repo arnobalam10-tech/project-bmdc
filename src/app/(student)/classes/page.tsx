@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CheckCircle2, Lock, PlayCircle } from "lucide-react";
+import { CheckCircle2, Lock, PlayCircle, Video } from "lucide-react";
+import { btn } from "@/components/ui/Button";
 import { requireUser } from "@/lib/access";
 import { getSettings } from "@/lib/settings";
 import { numberedSchedule } from "@/lib/schedule";
-import { fmtDateTime } from "@/lib/format";
+import { fmtDate, fmtDateTime, fmtTime, isPast } from "@/lib/format";
 import { LiveSessionCard, type LiveSession } from "@/components/app/LiveSessionCard";
 import { EnrollButton } from "@/components/enroll/Enroll";
 import { Card, EmptyState, PageHeader, Pill } from "@/components/ui/primitives";
@@ -42,31 +43,111 @@ export default async function ClassesPage({ searchParams }: { searchParams: Prom
   );
 
   if (tab === "schedule") {
-    const groups = numberedSchedule();
+    const [{ data: sData }, { data: rData }] = await Promise.all([
+      supabase.rpc("get_live_sessions", { p_include_past: true }),
+      supabase.from("recordings").select("id,class_code"),
+    ]);
+    const dated = ((sData ?? []) as LiveSession[])
+      .filter((s) => s.class_no)
+      .sort((a, b) => (a.class_no ?? 0) - (b.class_no ?? 0));
+    const recByCode = new Map((rData ?? []).filter((r) => r.class_code).map((r) => [r.class_code as string, r.id as string]));
+    const datedTopics = new Set(dated.map((s) => s.title));
+    // Classes that have no date yet: the rest of the curriculum, numbered after the dated ones.
+    let n = dated.reduce((m, s) => Math.max(m, s.class_no ?? 0), 0);
+    const later = numberedSchedule()
+      .map((g) => ({ subject: g.subject, classes: g.classes.filter((c) => !datedTopics.has(c.topic)).map((c) => ({ ...c, n: ++n })) }))
+      .filter((g) => g.classes.length);
+    const weeks = new Map<number, LiveSession[]>();
+    for (const s of dated) {
+      const w = Math.ceil((s.class_no ?? 1) / 3);
+      weeks.set(w, [...(weeks.get(w) ?? []), s]);
+    }
+
+    const datedRow = (s: LiveSession) => {
+      const no = s.class_no ?? 0;
+      const code = `W${Math.ceil(no / 3)}C${((no - 1) % 3) + 1}`;
+      const done = isPast(s.starts_at, s.duration_min * 60_000);
+      const recId = recByCode.get(code);
+      const day = new Date(s.starts_at);
+      return (
+        <li key={s.id} className="flex min-h-16 flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-5">
+          <span className="grid size-12 flex-none place-items-center rounded-2xl bg-b2-pine text-center leading-none text-b2-caribbean">
+            <span>
+              <span className="tabular block text-lg font-semibold">{fmtDate(day, { day: "numeric", month: undefined, year: undefined })}</span>
+              <span className="block text-[10px] font-semibold uppercase tracking-wider">{fmtDate(day, { day: undefined, month: "short", year: undefined })}</span>
+            </span>
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-medium">{s.title}</span>
+            <span className="text-xs text-b2-pistachio">
+              {fmtDate(day, { weekday: "long", day: undefined, month: undefined, year: undefined })} · {fmtTime(s.starts_at)}
+              {s.teacher ? ` · ${s.teacher}` : ""} · Class {no}
+            </span>
+          </span>
+          {done ? (
+            full ? (
+              <Link href={recId ? `/classes/${recId}` : "/classes?tab=recorded"} className={btn("secondary", "sm")}>
+                <PlayCircle size={16} /> {recId ? "Watch recording" : "Recording soon"}
+              </Link>
+            ) : (
+              <Pill tone="stone">
+                <Lock size={12} className="mr-1 inline" /> Recorded
+              </Pill>
+            )
+          ) : full && s.meet_url ? (
+            <a href={s.meet_url} target="_blank" rel="noopener noreferrer" className={btn("primary", "sm")}>
+              <Video size={16} /> Google Meet
+            </a>
+          ) : (
+            <Pill tone="stone">
+              {!full && <Lock size={12} className="mr-1 inline" />}Upcoming
+            </Pill>
+          )}
+        </li>
+      );
+    };
+
     return (
       <>
         <PageHeader
           title="Course schedule"
-          sub="48 live online classes over 16 weeks, 3 a week on Google Meet. April 2027 batch, starting 1 December."
+          sub="48 live online classes, 3 a week on Google Meet, 8–10 PM Bangladesh time. April 2027 batch, starting 1 December."
         />
         {tabs}
         <div className="space-y-6">
-          {groups.map((g) => (
+          {!full && (
+            <div className="flex flex-wrap items-center gap-3 rounded-[20px] border border-b2-border bg-b2-dark p-4">
+              <Lock size={18} className="text-b2-pistachio" />
+              <p className="flex-1 text-sm">Class links and recordings are for enrolled students.</p>
+              <EnrollButton s={s} email={profile.email ?? ""} />
+            </div>
+          )}
+          {[...weeks.entries()].map(([w, list]) => (
+            <section key={w}>
+              <h2 className="mb-3 text-sm font-semibold uppercase tracking-[0.14em] text-b2-caribbean">Week {w}</h2>
+              <ol className="divide-y divide-b2-divider overflow-hidden rounded-[20px] border border-b2-border bg-b2-dark">{list.map(datedRow)}</ol>
+            </section>
+          ))}
+          {later.length > 0 && (
+            <h2 className="pt-2 text-lg font-semibold">Upcoming classes</h2>
+          )}
+          {later.map((g) => (
             <section key={g.subject}>
-              <h2 className="mb-3 flex items-baseline justify-between text-sm font-semibold uppercase tracking-[0.14em] text-b2-caribbean">
+              <h3 className="mb-3 flex items-baseline justify-between text-sm font-semibold uppercase tracking-[0.14em] text-b2-caribbean">
                 {g.subject}
                 <span className="text-xs font-medium normal-case tracking-normal text-b2-pistachio">{g.classes.length} classes</span>
-              </h2>
+              </h3>
               <ol className="divide-y divide-b2-divider overflow-hidden rounded-[20px] border border-b2-border bg-b2-dark">
                 {g.classes.map((c) => (
-                  <li key={c.n} className="flex min-h-14 items-center gap-4 px-5 py-3">
-                    <span className="tabular grid size-10 flex-none place-items-center rounded-full bg-b2-pine text-sm font-semibold text-b2-caribbean">
+                  <li key={c.n} className="flex min-h-14 items-center gap-4 px-4 py-3 sm:px-5">
+                    <span className="tabular grid size-12 flex-none place-items-center rounded-2xl bg-b2-pine text-sm font-semibold text-b2-caribbean">
                       {c.n}
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block">{c.topic}</span>
-                      <span className="text-xs text-b2-pistachio">Week {c.week} · Class {c.n}</span>
+                      <span className="text-xs text-b2-pistachio">Class {c.n} · date to be announced</span>
                     </span>
+                    <Pill tone="stone">Upcoming</Pill>
                   </li>
                 ))}
               </ol>
@@ -79,7 +160,10 @@ export default async function ClassesPage({ searchParams }: { searchParams: Prom
 
   if (tab !== "recorded") {
     const { data } = await supabase.rpc("get_live_sessions", { p_include_past: false });
-    const sessions = (data ?? []) as LiveSession[];
+    // full is false for unpaid students and for an admin previewing the free view: never show them a paid link
+    const sessions = ((data ?? []) as LiveSession[]).map((x) =>
+      !full && x.audience !== "all" ? { ...x, locked: true, meet_url: null } : x
+    );
     const [next, ...upcoming] = sessions;
     return (
       <>
