@@ -10,7 +10,7 @@ import { setDeviceLimitBulk } from "../actions";
 
 export const metadata: Metadata = { title: "Students" };
 
-const FILTERS = ["all", "paid", "free", "expired"] as const;
+const FILTERS = ["all", "paid", "grace", "free", "expired"] as const;
 
 export default async function StudentsPage({ searchParams }: { searchParams: Promise<{ q?: string; f?: string }> }) {
   const { q = "", f = "all" } = await searchParams;
@@ -21,15 +21,16 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
     query = query.or(`full_name.ilike.%${term}%,email.ilike.%${term}%,phone.ilike.%${term}%`);
   }
   if (f === "free") query = query.eq("is_paid", false);
-  if (f === "paid" || f === "expired") query = query.eq("is_paid", true);
+  if (f === "paid" || f === "grace" || f === "expired") query = query.eq("is_paid", true);
   const { data } = await query;
   let rows = (data ?? []) as Profile[];
-  if (f === "paid") rows = rows.filter((r) => accessStatus(r) === "paid");
+  if (f === "paid") rows = rows.filter((r) => accessStatus(r) === "paid" && !r.grace);
+  if (f === "grace") rows = rows.filter((r) => accessStatus(r) === "paid" && r.grace);
   if (f === "expired") rows = rows.filter((r) => accessStatus(r) === "expired");
 
   const pill = (p: Profile) => {
     const s = accessStatus(p);
-    return s === "paid" ? <Pill tone="caribbean">Paid</Pill> : s === "expired" ? <Pill tone="warning">Expired</Pill> : <Pill tone="stone">Free</Pill>;
+    return s === "paid" && p.grace ? <Pill tone="meadow">Grace</Pill> : s === "paid" ? <Pill tone="caribbean">Paid</Pill> : s === "expired" ? <Pill tone="warning">Expired</Pill> : <Pill tone="stone">Free</Pill>;
   };
 
   return (

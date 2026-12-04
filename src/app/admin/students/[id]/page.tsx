@@ -9,7 +9,7 @@ import { Card, Pill, StatTile } from "@/components/ui/primitives";
 import { SubmitButton } from "@/components/ui/client";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import { btn } from "@/components/ui/Button";
-import { markPaid, resetDevice, revokeAccess, saveAdminNote, setAccessEnd, setDeviceLimit } from "../../actions";
+import { markPaid, resetDevice, revokeAccess, saveAdminNote, setAccessEnd, setDeviceLimit, setGrace } from "../../actions";
 
 export const metadata: Metadata = { title: "Student" };
 
@@ -49,7 +49,9 @@ export default async function StudentDetail({ params }: { params: Promise<{ id: 
             </p>
           </div>
           <div className="flex flex-col items-end gap-2">
-            {status === "paid" ? (
+            {status === "paid" && p.grace ? (
+              <Pill tone="meadow">Grace · until {p.access_expires_at ? fmtDate(p.access_expires_at) : "no end date"}</Pill>
+            ) : status === "paid" ? (
               <Pill tone="caribbean">Paid · until {p.access_expires_at ? fmtDate(p.access_expires_at) : "no end date"}</Pill>
             ) : status === "expired" ? (
               <Pill tone="warning">Expired {p.access_expires_at ? fmtDate(p.access_expires_at) : ""}</Pill>
@@ -106,6 +108,18 @@ export default async function StudentDetail({ params }: { params: Promise<{ id: 
               </div>
               <SubmitButton variant="secondary" pending="Saving">Save</SubmitButton>
             </form>
+            {p.is_paid && (
+              <form action={setGrace} className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl border border-b2-border p-3">
+                <input type="hidden" name="user_id" value={p.id} />
+                <input type="hidden" name="grace" value={String(!p.grace)} />
+                <p className="min-w-0 flex-1 text-sm text-b2-pistachio">
+                  {p.grace
+                    ? "Grace student: full access as a favour. Not counted as paid or in revenue."
+                    : "Gave access as a favour without payment? Mark as grace so it isn't counted as paid or in revenue."}
+                </p>
+                <SubmitButton variant="secondary" size="sm" pending="Saving">{p.grace ? "Mark as paying" : "Mark as grace"}</SubmitButton>
+              </form>
+            )}
             {p.is_paid && (
               <form action={revokeAccess} className="mt-4">
                 <input type="hidden" name="user_id" value={p.id} />

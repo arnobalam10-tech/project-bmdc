@@ -12,15 +12,17 @@ export default async function PaymentsPage() {
   const { supabase } = await requireAdmin();
   const { data } = await supabase
     .from("payments")
-    .select("id,amount,trx_id,sender_number,paid_on,user_id,profiles!payments_user_id_fkey(full_name,email)")
+    .select("id,amount,trx_id,sender_number,paid_on,user_id,profiles!payments_user_id_fkey(full_name,email,grace)")
     .order("paid_on", { ascending: false })
     .limit(500);
   const rows = data ?? [];
-  const total = rows.reduce((n, r) => n + r.amount, 0);
+  const isGrace = (r: (typeof rows)[number]) => !!(r.profiles as unknown as { grace: boolean } | null)?.grace;
+  // grace students got access as a favour: their records are kept but not counted
+  const total = rows.reduce((n, r) => n + (isGrace(r) ? 0 : r.amount), 0);
 
   return (
     <>
-      <PageHeader title="Payments" sub={`${rows.length} payments · ${taka(total)} total`} />
+      <PageHeader title="Payments" sub={`${rows.filter((r) => !isGrace(r)).length} payments · ${taka(total)} total (grace students not counted)`} />
       {rows.length === 0 ? (
         <EmptyState title="No payments recorded yet." sub="Mark a student as paid from their profile and it appears here." />
       ) : (
@@ -35,7 +37,11 @@ export default async function PaymentsPage() {
                     {fmtDate(r.paid_on)} · {r.sender_number ? `bKash ${r.sender_number}` : `TrxID ${r.trx_id ?? "—"}`}
                   </span>
                 </Link>
-                <span className="tabular font-semibold">{taka(r.amount)}</span>
+                {isGrace(r) ? (
+                  <span className="tabular text-b2-stone line-through" title="Grace student, not counted">{taka(r.amount)}</span>
+                ) : (
+                  <span className="tabular font-semibold">{taka(r.amount)}</span>
+                )}
                 <form action={deletePayment}>
                   <input type="hidden" name="id" value={r.id} />
                   <input type="hidden" name="user_id" value={r.user_id} />

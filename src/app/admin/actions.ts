@@ -98,6 +98,17 @@ export async function setAccessEnd(fd: FormData) {
   revalidatePath(`/admin/students/${id}`);
 }
 
+/** Grace = paid access as a favour (no money taken). Not counted as paid or in revenue. */
+export async function setGrace(fd: FormData) {
+  const { supabase } = await requireAdmin();
+  const id = str(fd, "user_id");
+  await supabase.from("profiles").update({ grace: bool(fd, "grace") }).eq("id", id);
+  revalidatePath(`/admin/students/${id}`);
+  revalidatePath("/admin/students");
+  revalidatePath("/admin/payments");
+  revalidatePath("/admin");
+}
+
 export async function revokeAccess(fd: FormData) {
   const { supabase } = await requireAdmin();
   const id = str(fd, "user_id");

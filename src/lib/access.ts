@@ -10,6 +10,8 @@ export type Profile = {
   phone: string | null;
   role: "student" | "admin";
   is_paid: boolean;
+  /** paid access as a favour, no money taken: full access, left out of paid counts and revenue */
+  grace: boolean;
   access_expires_at: string | null;
   admin_note: string | null;
   multi_device: boolean;

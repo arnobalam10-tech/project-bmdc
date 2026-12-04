@@ -7,6 +7,7 @@ import { btn } from "@/components/ui/Button";
 type Overview = {
   total: number;
   paid: number;
+  grace: number;
   expired: number;
   free: number;
   today: number;
@@ -19,7 +20,7 @@ export default async function AdminOverview() {
   const { supabase } = await requireAdmin();
   const [{ data }, { data: recent }, { count: toVerify }] = await Promise.all([
     supabase.rpc("admin_overview"),
-    supabase.from("profiles").select("id,full_name,email,is_paid,created_at").eq("role", "student").order("created_at", { ascending: false }).limit(8),
+    supabase.from("profiles").select("id,full_name,email,is_paid,grace,created_at").eq("role", "student").order("created_at", { ascending: false }).limit(8),
     supabase.from("orders").select("id", { count: "exact", head: true }).eq("status", "pending"),
   ]);
   const o = (data ?? {}) as Overview;
@@ -40,13 +41,14 @@ export default async function AdminOverview() {
           <span className="text-b2-warning">Open orders →</span>
         </Link>
       )}
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-7">
         <StatTile label="Total signups" value={o.total ?? 0} />
         <StatTile label="Paid (active)" value={o.paid ?? 0} />
+        <StatTile label="Grace" value={o.grace ?? 0} hint="Access as a favour" />
         <StatTile label="Free" value={o.free ?? 0} />
         <StatTile label="Expired" value={o.expired ?? 0} />
         <StatTile label="This week" value={o.week ?? 0} hint={`${o.today ?? 0} today`} />
-        <StatTile label="Revenue" value={taka(o.revenue ?? 0)} />
+        <StatTile label="Revenue" value={taka(o.revenue ?? 0)} hint="Paying students only" />
       </div>
 
       <Card>
@@ -80,7 +82,7 @@ export default async function AdminOverview() {
                   <span className="block truncate">{r.full_name || "—"}</span>
                   <span className="block truncate text-xs text-b2-pistachio">{r.email}</span>
                 </span>
-                <span className={`text-xs ${r.is_paid ? "text-b2-caribbean" : "text-b2-stone"}`}>{r.is_paid ? "Paid" : "Free"}</span>
+                <span className={`text-xs ${r.is_paid ? "text-b2-caribbean" : "text-b2-stone"}`}>{r.is_paid ? (r.grace ? "Grace" : "Paid") : "Free"}</span>
               </Link>
             </li>
           ))}
