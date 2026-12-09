@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Check, Lightbulb, RotateCcw, Shuffle, Undo2 } from "lucide-react";
+import { Check, Eye, EyeOff, Lightbulb, RotateCcw, Shuffle, Undo2, X } from "lucide-react";
 import { btn } from "@/components/ui/Button";
 import { B2Mark } from "@/components/brand/B2";
 
@@ -24,10 +24,16 @@ function shuffled<T>(a: T[]) {
   return b;
 }
 
+const EXIT_MS = 360;
+const SWIPE_PX = 90;
+const GREEN = "#22C55E";
+const RED = "#EF4444";
+
 /**
  * Topic flashcards: front = a topic ("Causes of exudative ascites"), back = the points to know + extra notes.
- * "Got it" removes the card from this round; "Again" sends it to the back of the pile.
- * Tap / Space flips; on the back, swipe right or → = got it, swipe left or ← = again.
+ * "Got it" throws the card off to the right (green border) and removes it from this round;
+ * "Show again" throws it off to the left (red border) and sends it to the back of the pile.
+ * The next card then rises from the stack, front side up. Tap / Space flips; swipe or ← / → answers.
  */
 export function FlashcardDeck({
   deckKey,
@@ -48,18 +54,42 @@ export function FlashcardDeck({
   const [againIds, setAgainIds] = useState<Set<string>>(new Set());
   const [history, setHistory] = useState<{ queue: number[]; known: number; again: Set<string> }[]>([]);
   const [drag, setDrag] = useState(0);
+  const [exit, setExit] = useState<null | "right" | "left">(null);
+  const [seq, setSeq] = useState(0); // bumps on every new card, so the card element remounts unflipped
   const startX = useRef<number | null>(null);
+  const exitTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const cardRef = useRef<HTMLButtonElement | null>(null);
+  const enterAnim = useRef<Animation | null>(null);
 
   const card = queue.length ? cards[queue[0]] : null;
   const total = cards.length;
   const firstTry = total - againIds.size; // read only once the deck is finished
 
-  const answer = useCallback(
+  useEffect(() => () => {
+    if (exitTimer.current) clearTimeout(exitTimer.current);
+  }, []);
+
+  // each new card rises gently out of the stack instead of flipping into place
+  useLayoutEffect(() => {
+    const el = cardRef.current;
+    if (!el || seq === 0 || typeof el.animate !== "function") return;
+    enterAnim.current = el.animate(
+      [
+        { transform: "translateY(14px) scale(0.94)", opacity: 0.4 },
+        { transform: "translateY(0) scale(1)", opacity: 1 },
+      ],
+      { duration: 260, easing: "cubic-bezier(.2,.8,.2,1)" }
+    );
+  }, [seq]);
+
+  const commit = useCallback(
     (gotIt: boolean) => {
       if (!card) return;
       setHistory((h) => [...h.slice(-30), { queue, known, again: againIds }]);
       setFlipped(false);
       setDrag(0);
+      setExit(null);
+      setSeq((s) => s + 1);
       if (gotIt) {
         setKnown((k) => k + 1);
         setQueue((q) => q.slice(1));
@@ -71,37 +101,53 @@ export function FlashcardDeck({
     [card, queue, known, againIds]
   );
 
+  const answer = useCallback(
+    (gotIt: boolean) => {
+      if (!card || exit) return;
+      enterAnim.current?.cancel(); // never let the rise-in animation hold the card in place
+      setExit(gotIt ? "right" : "left");
+      exitTimer.current = setTimeout(() => commit(gotIt), EXIT_MS);
+    },
+    [card, exit, commit]
+  );
+
   function undo() {
     const prev = history[history.length - 1];
-    if (!prev) return;
+    if (!prev || exit) return;
     setHistory((h) => h.slice(0, -1));
     setQueue(prev.queue);
     setKnown(prev.known);
     setAgainIds(prev.again);
     setFlipped(false);
+    setSeq((s) => s + 1);
   }
 
   function restart(mix: boolean) {
+    if (exitTimer.current) clearTimeout(exitTimer.current);
     const order = cards.map((_, i) => i);
     setQueue(mix ? shuffled(order) : order);
     setKnown(0);
     setAgainIds(new Set());
     setHistory([]);
     setFlipped(false);
+    setExit(null);
+    setDrag(0);
+    setSeq((s) => s + 1);
   }
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.target instanceof HTMLElement && e.target.closest("input,textarea")) return;
+      if (exit) return;
       if (e.key === " " || e.key === "Enter") {
         e.preventDefault();
         setFlipped((f) => !f);
-      } else if (flipped && e.key === "ArrowRight") answer(true);
-      else if (flipped && e.key === "ArrowLeft") answer(false);
+      } else if (e.key === "ArrowRight") answer(true);
+      else if (e.key === "ArrowLeft") answer(false);
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [flipped, answer]);
+  }, [exit, answer]);
 
   // ───── deck finished ─────
   if (!card) {
@@ -133,8 +179,14 @@ export function FlashcardDeck({
   const n = card.points.length;
   const done = total - queue.length;
 
+  // green while heading right, red while heading left (on a button press or a swipe past the threshold)
+  const tone = exit === "right" || drag > SWIPE_PX / 2 ? GREEN : exit === "left" || drag < -SWIPE_PX / 2 ? RED : null;
+  const faceRing = tone ? { borderColor: tone, borderWidth: 3, boxShadow: `0 0 0 4px ${tone}33, 0 20px 40px -12px ${tone}66` } : undefined;
+  const dx = exit === "right" ? "130vw" : exit === "left" ? "-130vw" : `${drag}px`;
+  const tilt = exit === "right" ? 18 : exit === "left" ? -18 : drag / 30;
+
   return (
-    <div key={deckKey} className="mx-auto max-w-2xl">
+    <div key={deckKey} className="mx-auto max-w-2xl overflow-x-clip">
       {/* header */}
       <div className="mb-4 flex items-end justify-between gap-3">
         <div className="min-w-0">
@@ -157,7 +209,7 @@ export function FlashcardDeck({
           {done} of {total} done
         </span>
         <span className="tabular">
-          <span className="text-b2-caribbean">{known} got it</span> · <span className="text-[#F5A524]">{againIds.size} to review</span>
+          <span className="text-b2-caribbean">{known} got it</span> · <span className="text-[#EF4444]">{againIds.size} to review</span>
         </span>
       </div>
       <div className="mb-5 h-1.5 overflow-hidden rounded-full bg-b2-pine">
@@ -166,29 +218,46 @@ export function FlashcardDeck({
 
       {/* the card (both faces stacked in one grid cell so the taller face sets the height) */}
       <div className="relative" style={{ perspective: "1400px" }}>
+        {queue.length > 2 && (
+          <div className="absolute inset-x-8 -bottom-4 top-4 rounded-[28px] border border-b2-border bg-b2-pine/40" aria-hidden />
+        )}
         {queue.length > 1 && (
           <div className="absolute inset-x-4 -bottom-2 top-2 rounded-[28px] border border-b2-border bg-b2-pine/60" aria-hidden />
         )}
         <button
+          key={`${card.id}-${seq}`}
+          ref={cardRef}
           type="button"
-          onClick={() => Math.abs(drag) < 6 && setFlipped((f) => !f)}
-          onTouchStart={(e) => (startX.current = e.touches[0].clientX)}
-          onTouchMove={(e) => flipped && startX.current !== null && setDrag(e.touches[0].clientX - startX.current)}
+          onClick={() => !exit && Math.abs(drag) < 6 && setFlipped((f) => !f)}
+          onTouchStart={(e) => {
+            if (exit) return;
+            enterAnim.current?.cancel();
+            startX.current = e.touches[0].clientX;
+          }}
+          onTouchMove={(e) => startX.current !== null && setDrag(e.touches[0].clientX - startX.current)}
           onTouchEnd={() => {
-            if (flipped && drag > 90) answer(true);
-            else if (flipped && drag < -90) answer(false);
+            if (drag > SWIPE_PX) answer(true);
+            else if (drag < -SWIPE_PX) answer(false);
             else setDrag(0);
             startX.current = null;
           }}
           aria-label={flipped ? "Show question" : "Show answer"}
-          className="relative grid w-full text-left transition-transform duration-500 [transform-style:preserve-3d]"
+          className="relative grid w-full text-left [transform-style:preserve-3d]"
           style={{
-            transform: `translateX(${drag}px) rotate(${drag / 30}deg) rotateY(${flipped ? 180 : 0}deg)`,
-            transition: drag ? "none" : undefined,
+            transform: `translateX(${dx}) rotate(${tilt}deg) rotateY(${flipped ? 180 : 0}deg)`,
+            opacity: exit ? 0 : 1,
+            transition: exit
+              ? `transform ${EXIT_MS}ms cubic-bezier(.4,0,.9,.6), opacity ${EXIT_MS}ms ease-in`
+              : drag
+                ? "none"
+                : "transform 500ms cubic-bezier(.2,.8,.2,1)",
           }}
         >
           {/* front */}
-          <div className="col-start-1 row-start-1 flex min-h-[340px] flex-col rounded-[28px] border border-b2-border bg-b2-dark p-6 shadow-xl [backface-visibility:hidden] sm:min-h-[380px] sm:p-8">
+          <div
+            className="col-start-1 row-start-1 flex min-h-[340px] flex-col rounded-[28px] border border-b2-border bg-b2-dark p-6 shadow-xl transition-[border-color,box-shadow] duration-150 [backface-visibility:hidden] sm:min-h-[380px] sm:p-8"
+            style={faceRing}
+          >
             <div className="flex items-center justify-between gap-2 text-xs text-b2-pistachio">
               <span className="rounded-full bg-[#7C9CFF]/15 px-2.5 py-1 font-semibold text-[#5B7BE0]">Topic</span>
               {asked && <span className="text-right">{asked}</span>}
@@ -200,7 +269,10 @@ export function FlashcardDeck({
           </div>
 
           {/* back */}
-          <div className="col-start-1 row-start-1 flex min-h-[340px] flex-col rounded-[28px] border border-b2-caribbean/40 bg-b2-dark p-5 shadow-xl [backface-visibility:hidden] [transform:rotateY(180deg)] sm:min-h-[380px] sm:p-7">
+          <div
+            className="col-start-1 row-start-1 flex min-h-[340px] flex-col rounded-[28px] border border-b2-caribbean/40 bg-b2-dark p-5 shadow-xl transition-[border-color,box-shadow] duration-150 [backface-visibility:hidden] [transform:rotateY(180deg)] sm:min-h-[380px] sm:p-7"
+            style={faceRing}
+          >
             <p className="text-[17px] font-semibold leading-snug">{card.title}</p>
             {n > 0 && (
               <ul className="mt-3 space-y-1.5">
@@ -233,33 +305,39 @@ export function FlashcardDeck({
         </button>
       </div>
 
-      {/* actions */}
+      {/* actions: Show again (left, red) · Got it (right, green) · Show answer below */}
       <div className="mt-6 grid grid-cols-2 gap-3">
-        {flipped ? (
-          <>
-            <button
-              type="button"
-              onClick={() => answer(false)}
-              className="pressable flex min-h-14 items-center justify-center gap-2 rounded-2xl border border-[#F5A524]/50 bg-[#F5A524]/10 font-semibold text-[#D98A1C]"
-            >
-              <RotateCcw size={18} /> Again
-            </button>
-            <button
-              type="button"
-              onClick={() => answer(true)}
-              className="pressable flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-b2-caribbean font-semibold text-b2-ink"
-            >
-              <Check size={20} strokeWidth={2.5} /> Got it
-            </button>
-          </>
-        ) : (
-          <button type="button" onClick={() => setFlipped(true)} className={btn("primary", "lg", "col-span-2 min-h-14")}>
-            Show answer
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={() => answer(false)}
+          disabled={!!exit}
+          className="pressable flex min-h-14 items-center justify-center gap-2 rounded-2xl border-2 border-[#EF4444] bg-[#EF4444]/10 font-semibold text-[#DC2626] disabled:opacity-60"
+        >
+          <span className="grid size-6 place-items-center rounded-full bg-[#EF4444] text-white">
+            <X size={15} strokeWidth={3} />
+          </span>
+          Show again
+          <RotateCcw size={18} />
+        </button>
+        <button
+          type="button"
+          onClick={() => answer(true)}
+          disabled={!!exit}
+          className="pressable flex min-h-14 items-center justify-center gap-2 rounded-2xl border-2 border-[#22C55E] bg-[#22C55E] font-semibold text-white disabled:opacity-60"
+        >
+          <Check size={20} strokeWidth={2.5} /> Got it
+        </button>
+        <button
+          type="button"
+          onClick={() => !exit && setFlipped((f) => !f)}
+          disabled={!!exit}
+          className={btn("secondary", "lg", "col-span-2 min-h-14")}
+        >
+          {flipped ? <EyeOff size={18} /> : <Eye size={18} />} {flipped ? "Hide answer" : "Show answer"}
+        </button>
       </div>
-      <p className="mt-3 hidden text-center text-xs text-b2-stone md:block">Space to flip · ← again · → got it</p>
-      <p className="mt-3 text-center text-xs text-b2-stone md:hidden">Tap to flip · swipe the answer right if you got it, left to see it again</p>
+      <p className="mt-3 hidden text-center text-xs text-b2-stone md:block">Space to flip · ← show again · → got it</p>
+      <p className="mt-3 text-center text-xs text-b2-stone md:hidden">Tap to flip · swipe right if you got it, left to see it again</p>
       {locked}
     </div>
   );
