@@ -24,7 +24,7 @@ const TILES: Tile[] = [
   { href: "/mcq/pyq", title: "Past papers", sub: "BMDC questions 2017–2026", icon: "clipboard", tone: "bg-[#2CC295]/12" },
   { href: "/mcq/topic", title: "Topic-wise MCQs", sub: "Practise chapter by chapter", icon: "open_book", tone: "bg-[#5B9BFF]/12" },
   { href: "/mcq/model", title: "Mock exams", sub: "100 questions · 100 minutes", icon: "stopwatch", tone: "bg-[#F5B13D]/14" },
-  { href: "/custom-test", title: "Build your own mock", sub: "Your topics, time and marking", icon: "", tone: "bg-[#00DF81]/15" },
+  { href: "/custom-test", title: "Build your own BMDC mock test", sub: "Your topics, time and marking", icon: "", tone: "bg-[#00DF81]/15" },
   { href: "/mistakes", title: "My mistakes", sub: "Re-try what you got wrong", icon: "bullseye", tone: "bg-[#FF6B6B]/12" },
   { href: "/flashcards", title: "Flashcards", sub: "Quick revision by topic", icon: "card_index", tone: "bg-[#7C9CFF]/12" },
   { href: "/classes?tab=recorded", title: "Recorded classes", sub: "Rewatch any class", icon: "clapper_board", tone: "bg-[#FF7A90]/12" },

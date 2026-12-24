@@ -10,7 +10,7 @@ import { EnrollButton } from "@/components/enroll/Enroll";
 import { CustomTestBuilder, type PickSubject } from "@/components/mcq/CustomTestBuilder";
 import { PageHeader } from "@/components/ui/primitives";
 
-export const metadata: Metadata = { title: "Build your own mock" };
+export const metadata: Metadata = { title: "Build your own BMDC mock test" };
 
 type Past = { id: string; started_at: string; submitted_at: string | null; score: number | null; n_questions: number; question_sets: { title: string } };
 
@@ -19,7 +19,7 @@ export default async function CustomTestPage() {
   const header = (
     <>
       <BackLink href="/dashboard" label="Home" />
-      <PageHeader title="Build your own mock" sub="Pick your topics, how many questions, your time and your marking." />
+      <PageHeader title="Build your own BMDC mock test" sub="Pick topics or past papers, how many questions, your time and your marking." />
     </>
   );
 
@@ -39,7 +39,7 @@ export default async function CustomTestPage() {
   }
 
   const [sets, { data: pool }, { data: chapters }, { data: past }] = await Promise.all([
-    loadSets(supabase, "topic"),
+    loadSets(supabase),
     supabase.rpc("custom_pool_counts"),
     supabase.from("chapters").select("id,sort,subjects(name,sort)").order("sort"),
     supabase
@@ -53,10 +53,11 @@ export default async function CustomTestPage() {
   const subjOf = new Map((chapters ?? []).map((c) => [c.id, (c.subjects as unknown as { name: string } | null)?.name ?? "Other"]));
   const available = new Map(((pool ?? []) as { topic_id: string; n: number }[]).map((r) => [r.topic_id, r.n]));
   const groups = new Map<string, PickSubject["topics"]>();
-  for (const st of sets) {
+  // past papers first, then the topics under their subjects
+  for (const st of [...sets.filter((x) => x.kind === "pyq"), ...sets.filter((x) => x.kind === "topic")]) {
     const count = available.get(st.id) ?? 0;
     if (!count) continue;
-    const k = subjOf.get(st.chapter_id ?? "") ?? "Other";
+    const k = st.kind === "pyq" ? "Previous year questions" : (subjOf.get(st.chapter_id ?? "") ?? "Other");
     groups.set(k, [...(groups.get(k) ?? []), { id: st.id, title: st.title, count }]);
   }
   const mine = (past ?? []) as unknown as Past[];
