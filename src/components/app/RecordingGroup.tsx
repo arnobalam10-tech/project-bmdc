@@ -22,7 +22,7 @@ export function RecordingGroup({ name, count, children }: { name: string; count:
         className="flex min-h-16 w-full items-center gap-3 px-5 py-3 text-left"
       >
         <span className="min-w-0 flex-1">
-          <span className="block font-medium">{name}</span>
+          <span className="block text-[17px] font-semibold text-b2-meadow">{name}</span>
           <span className="text-xs text-b2-pistachio">
             {count} {count === 1 ? "class" : "classes"}
           </span>
