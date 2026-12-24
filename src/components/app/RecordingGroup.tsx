@@ -19,7 +19,7 @@ export function RecordingGroup({ name, count, children }: { name: string; count:
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen((o) => !o)}
-        className="flex min-h-16 w-full items-center gap-3 bg-b2-caribbean/15 px-5 py-3 text-left"
+        className="flex min-h-16 w-full items-center gap-3 bg-b2-pine px-5 py-3 text-left"
       >
         <span className="min-w-0 flex-1">
           <span className="block text-[17px] font-semibold text-b2-meadow">{name}</span>
