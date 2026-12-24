@@ -40,5 +40,5 @@ export default async function NotePage({ params }: { params: Promise<{ id: strin
   await supabase.from("note_views").upsert({ user_id: user.id, note_id: note.id, last_viewed_at: new Date().toISOString() });
   if (!signed?.signedUrl) notFound();
 
-  return <PdfViewerLoader url={signed.signedUrl} title={note.title} />;
+  return <PdfViewerLoader url={signed.signedUrl} title={note.title} path={note.storage_path} />;
 }

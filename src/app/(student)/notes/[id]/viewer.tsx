@@ -8,6 +8,6 @@ const PdfViewer = dynamic(() => import("@/components/app/PdfViewer"), {
   loading: () => <B2Loader label="Opening notes" />,
 });
 
-export default function PdfViewerLoader(props: { url: string; title: string }) {
+export default function PdfViewerLoader(props: { url: string; title: string; path: string }) {
   return <PdfViewer {...props} />;
 }

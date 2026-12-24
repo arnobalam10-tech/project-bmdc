@@ -24,7 +24,7 @@ export default async function NotesPage() {
 
   return (
     <>
-      <PageHeader title="Notes" sub="Chapter-wise PDF notes. Read them here on the platform." />
+      <PageHeader title="Notes" sub="Chapter-wise PDF notes. Read them here or download them." />
       {list.length === 0 ? (
         <EmptyState title="No notes yet." sub="Chapter notes are added as the course goes on." />
       ) : (

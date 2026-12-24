@@ -22,7 +22,7 @@ export default async function NotesAdmin() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Notes" sub="Chapter-wise PDFs. Stored privately; students can only view them inside the platform." />
+      <PageHeader title="Notes" sub="Chapter-wise PDFs. Stored privately; students with access can read and download them." />
       <Card>
         <p className="mb-4 font-semibold">Upload a note</p>
         <NoteUploader chapters={chapters} />
