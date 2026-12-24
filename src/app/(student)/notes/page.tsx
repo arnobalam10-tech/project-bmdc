@@ -43,16 +43,16 @@ export default async function NotesPage() {
                         .map((n) => {
                           const open = full || n.is_free_sample;
                           return (
-                            <li key={n.id} className="flex items-center gap-2">
-                              <Link
-                                href={`/notes/${n.id}`}
-                                className="flex min-h-16 min-w-0 flex-1 items-center gap-4 rounded-[20px] border border-b2-border bg-b2-dark p-4 transition-colors hover:border-b2-meadow"
-                              >
+                            <li
+                              key={n.id}
+                              className="flex items-center rounded-[20px] border border-b2-border bg-b2-dark transition-colors hover:border-b2-meadow"
+                            >
+                              <Link href={`/notes/${n.id}`} className="flex min-h-16 min-w-0 flex-1 items-center gap-3 p-4">
                                 <span className="grid size-11 flex-none place-items-center rounded-xl bg-b2-pine text-b2-meadow">
                                   {open ? <FileText size={22} /> : <Lock size={20} className="text-b2-stone" />}
                                 </span>
                                 <span className="min-w-0 flex-1">
-                                  <span className="block truncate font-medium">{n.title}</span>
+                                  <span className="block font-medium [overflow-wrap:anywhere]">{n.title}</span>
                                   <span className="text-xs text-b2-pistachio">
                                     {n.page_count ? `${n.page_count} pages` : "PDF"}
                                     {seen.has(n.id) ? " · opened" : ""}
@@ -61,7 +61,7 @@ export default async function NotesPage() {
                                 {n.is_free_sample && !full && <Pill>Free</Pill>}
                               </Link>
                               {open && (
-                                <DownloadNote path={n.storage_path} title={n.title} labelled />
+                                <DownloadNote path={n.storage_path} title={n.title} labelled className="mr-3" />
                               )}
                             </li>
                           );
