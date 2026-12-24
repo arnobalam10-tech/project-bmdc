@@ -3,16 +3,17 @@ import Link from "next/link";
 import { FileText, Lock } from "lucide-react";
 import { requireUser } from "@/lib/access";
 import { EmptyState, PageHeader, Pill } from "@/components/ui/primitives";
+import { DownloadNote } from "@/components/app/DownloadNote";
 
 export const metadata: Metadata = { title: "Notes" };
 
-type Note = { id: string; title: string; page_count: number | null; is_free_sample: boolean; chapter_id: string; sort: number };
+type Note = { id: string; title: string; page_count: number | null; is_free_sample: boolean; chapter_id: string; sort: number; storage_path: string };
 type Chapter = { id: string; name: string; sort: number; subjects: { name: string } | null };
 
 export default async function NotesPage() {
   const { supabase, full } = await requireUser();
   const [{ data: notes }, { data: chapters }, { data: views }] = await Promise.all([
-    supabase.from("notes").select("id,title,page_count,is_free_sample,chapter_id,sort").order("sort"),
+    supabase.from("notes").select("id,title,page_count,is_free_sample,chapter_id,sort,storage_path").order("sort"),
     supabase.from("chapters").select("id,name,sort,subjects(name)").order("sort"),
     supabase.from("note_views").select("note_id"),
   ]);
@@ -42,10 +43,10 @@ export default async function NotesPage() {
                         .map((n) => {
                           const open = full || n.is_free_sample;
                           return (
-                            <li key={n.id}>
+                            <li key={n.id} className="flex items-center gap-2">
                               <Link
                                 href={`/notes/${n.id}`}
-                                className="flex min-h-16 items-center gap-4 rounded-[20px] border border-b2-border bg-b2-dark p-4 transition-colors hover:border-b2-meadow"
+                                className="flex min-h-16 min-w-0 flex-1 items-center gap-4 rounded-[20px] border border-b2-border bg-b2-dark p-4 transition-colors hover:border-b2-meadow"
                               >
                                 <span className="grid size-11 flex-none place-items-center rounded-xl bg-b2-pine text-b2-meadow">
                                   {open ? <FileText size={22} /> : <Lock size={20} className="text-b2-stone" />}
@@ -59,6 +60,9 @@ export default async function NotesPage() {
                                 </span>
                                 {n.is_free_sample && !full && <Pill>Free</Pill>}
                               </Link>
+                              {open && (
+                                <DownloadNote path={n.storage_path} title={n.title} className="size-12 rounded-2xl border border-b2-border bg-b2-dark hover:border-b2-meadow" />
+                              )}
                             </li>
                           );
                         })}

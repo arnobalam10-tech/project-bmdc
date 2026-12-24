@@ -3,10 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist/legacy/build/pdf.mjs";
-import { ArrowLeft, Download, EyeOff, Maximize2, Minus, Plus, RotateCw } from "lucide-react";
+import { ArrowLeft, EyeOff, Maximize2, Minus, Plus, RotateCw } from "lucide-react";
 import { B2Loader } from "@/components/brand/B2";
 import { loadPdfjs } from "@/lib/pdfjs";
-import { createClient } from "@/lib/supabase/client";
+import { DownloadNote } from "@/components/app/DownloadNote";
 
 const MAX_WIDTH = 860; // comfortable reading width on desktop
 const KEEP_AROUND = 2; // pages kept rendered around the visible one (memory on phones)
@@ -68,7 +68,6 @@ function PageCanvas({ doc, n, width, height, active }: { doc: PDFDocumentProxy; 
  * A website cannot stop a phone's own system screenshot; this deters everything a browser can see.
  */
 export default function PdfViewer({ url, title, path }: { url: string; title: string; path: string }) {
-  const [saving, setSaving] = useState(false);
   const [doc, setDoc] = useState<PDFDocumentProxy | null>(null);
   const [ratio, setRatio] = useState(842 / 595); // A4 until the real size is known
   const [current, setCurrent] = useState(1);
@@ -164,16 +163,6 @@ export default function PdfViewer({ url, title, path }: { url: string; title: st
     };
   }, []);
 
-  // a fresh link on each tap, so it still works after the page has been open a long time
-  const download = async () => {
-    setSaving(true);
-    const filename = `${title.replace(/[\\/:*?"<>|]+/g, "-")}.pdf`;
-    const { data } = await createClient().storage.from("notes").createSignedUrl(path, 60, { download: filename });
-    setSaving(false);
-    if (data?.signedUrl) window.location.assign(data.signedUrl);
-    else alert("The download didn't start. Check your connection and try again.");
-  };
-
   // which page is on screen
   useEffect(() => {
     if (!pages) return;
@@ -226,9 +215,7 @@ export default function PdfViewer({ url, title, path }: { url: string; title: st
             </select>
           </label>
         )}
-        <button type="button" aria-label="Download PDF" title="Download PDF" disabled={saving} onClick={download} className="pressable grid size-10 place-items-center rounded-full text-b2-meadow hover:bg-white/5 disabled:opacity-50">
-          <Download size={18} />
-        </button>
+        <DownloadNote path={path} title={title} className="size-10 rounded-full hover:bg-white/5" />
         <button type="button" aria-label="Zoom out" onClick={() => zoomTo(Math.max(0.6, +(zoom - 0.2).toFixed(1)))} className="pressable grid size-10 place-items-center rounded-full hover:bg-white/5">
           <Minus size={18} />
         </button>
