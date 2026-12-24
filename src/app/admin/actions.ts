@@ -246,7 +246,7 @@ export async function deleteRecording(fd: FormData) {
 /* ───────── notes ───────── */
 
 export async function createNote(input: {
-  chapter_id: string;
+  subject_id: string;
   title: string;
   storage_path: string;
   size_bytes: number;

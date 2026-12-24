@@ -7,10 +7,9 @@ import { createClient } from "@/lib/supabase/client";
 import { createNote } from "@/app/admin/actions";
 import { btn } from "@/components/ui/Button";
 import { B2Mark } from "@/components/brand/B2";
-import { ChapterSelect } from "./ChapterSelect";
 import { loadPdfjs } from "@/lib/pdfjs";
 
-type Ch = { id: string; name: string; subjects: { name: string } | null };
+type Subject = { id: string; name: string };
 
 /** Page count via the real PDF engine (works for compressed/object-stream PDFs); null if it can't tell. */
 async function countPages(buf: ArrayBuffer): Promise<number | null> {
@@ -26,7 +25,7 @@ async function countPages(buf: ArrayBuffer): Promise<number | null> {
 }
 
 /** Uploads the PDF straight to the private "notes" bucket (admin RLS), then saves the row. */
-export function NoteUploader({ chapters }: { chapters: Ch[] }) {
+export function NoteUploader({ subjects }: { subjects: Subject[] }) {
   const router = useRouter();
   const form = useRef<HTMLFormElement>(null);
   const [busy, setBusy] = useState(false);
@@ -37,11 +36,11 @@ export function NoteUploader({ chapters }: { chapters: Ch[] }) {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
     const file = fd.get("file") as File | null;
-    const chapter_id = String(fd.get("chapter_id") ?? "");
+    const subject_id = String(fd.get("subject_id") ?? "");
     const title = String(fd.get("title") ?? "").trim();
     if (!file || !file.size || file.type !== "application/pdf") return setMsg({ tone: "error", text: "Choose a PDF file." });
     if (file.size > 25 * 1024 * 1024) return setMsg({ tone: "error", text: "PDF must be 25 MB or smaller. Compress it first." });
-    if (!chapter_id || !title) return setMsg({ tone: "error", text: "Add a title and choose a chapter." });
+    if (!subject_id || !title) return setMsg({ tone: "error", text: "Choose a subject and add a topic name." });
     if (file.size > 4 * 1024 * 1024 && !confirm(
       `This PDF is ${(file.size / 1048576).toFixed(1)} MB, so it will open slowly on phones. ` +
       `Large images are usually the cause; Claude can shrink it without visible quality loss. Upload anyway?`
@@ -50,7 +49,7 @@ export function NoteUploader({ chapters }: { chapters: Ch[] }) {
     setBusy(true);
     setBusyLabel(`Uploading ${(file.size / 1048576).toFixed(1)} MB…`);
     setMsg(null);
-    const path = `${chapter_id}/${crypto.randomUUID()}.pdf`;
+    const path = `${subject_id}/${crypto.randomUUID()}.pdf`;
     const supabase = createClient();
     const { error: upErr } = await supabase.storage.from("notes").upload(path, file, { contentType: "application/pdf" });
     if (upErr) {
@@ -58,7 +57,7 @@ export function NoteUploader({ chapters }: { chapters: Ch[] }) {
       return setMsg({ tone: "error", text: `Upload failed: ${upErr.message}` });
     }
     const res = await createNote({
-      chapter_id,
+      subject_id,
       title,
       storage_path: path,
       size_bytes: file.size,
@@ -89,12 +88,21 @@ export function NoteUploader({ chapters }: { chapters: Ch[] }) {
         />
       </div>
       <div>
-        <label className="b2-label">Title</label>
-        <input name="title" required className="b2-input" placeholder="Hepatology — complete notes" />
+        <label className="b2-label">Subject (the heading on the website)</label>
+        <select name="subject_id" required defaultValue="" className="b2-input">
+          <option value="" disabled>
+            Choose a subject
+          </option>
+          {subjects.map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.name}
+            </option>
+          ))}
+        </select>
       </div>
       <div>
-        <label className="b2-label">Chapter</label>
-        <ChapterSelect chapters={chapters} />
+        <label className="b2-label">Topic name (shown under the heading)</label>
+        <input name="title" required className="b2-input" placeholder="Hepatology" />
       </div>
       <div>
         <label className="b2-label">Order</label>

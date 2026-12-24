@@ -8,24 +8,24 @@ import { deleteNote, toggleFlag } from "../actions";
 
 export const metadata: Metadata = { title: "Notes" };
 
-type N = { id: string; title: string; chapter_id: string; page_count: number | null; size_bytes: number | null; is_free_sample: boolean; published: boolean };
+type N = { id: string; title: string; subject_id: string; page_count: number | null; size_bytes: number | null; is_free_sample: boolean; published: boolean };
 
 export default async function NotesAdmin() {
   const { supabase } = await requireAdmin();
-  const [{ data: notes }, { data: chs }] = await Promise.all([
+  const [{ data: notes }, { data: subs }] = await Promise.all([
     supabase.from("notes").select("*").order("sort"),
-    supabase.from("chapters").select("id,name,sort,subjects(name)").order("sort"),
+    supabase.from("subjects").select("id,name").order("sort"),
   ]);
   const rows = (notes ?? []) as N[];
-  const chapters = (chs ?? []) as unknown as { id: string; name: string; subjects: { name: string } | null }[];
-  const chName = new Map(chapters.map((c) => [c.id, `${c.subjects?.name} · ${c.name}`]));
+  const subjects = (subs ?? []) as { id: string; name: string }[];
+  const subjectName = new Map(subjects.map((s) => [s.id, s.name]));
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Notes" sub="Chapter-wise PDFs. Stored privately; students with access can read and download them." />
+      <PageHeader title="Notes" sub="PDFs filed by subject. Stored privately; students with access can read and download them." />
       <Card>
         <p className="mb-4 font-semibold">Upload a note</p>
-        <NoteUploader chapters={chapters} />
+        <NoteUploader subjects={subjects} />
       </Card>
       {rows.length === 0 ? (
         <EmptyState title="No notes uploaded yet." />
@@ -36,7 +36,7 @@ export default async function NotesAdmin() {
               <span className="min-w-0 flex-1">
                 <Link href={`/notes/${n.id}`} className="block font-medium hover:text-b2-caribbean">{n.title}</Link>
                 <span className="block text-xs text-b2-pistachio">
-                  {chName.get(n.chapter_id)} · {n.page_count ?? "?"} pages · {n.size_bytes ? `${(n.size_bytes / 1048576).toFixed(1)} MB` : ""}
+                  {subjectName.get(n.subject_id)} · {n.page_count ?? "?"} pages · {n.size_bytes ? `${(n.size_bytes / 1048576).toFixed(1)} MB` : ""}
                 </span>
               </span>
               <form action={toggleFlag}>
