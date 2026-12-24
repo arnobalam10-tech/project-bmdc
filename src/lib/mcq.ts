@@ -10,6 +10,8 @@ export async function loadSets(supabase: Sb, kind?: "pyq" | "model" | "topic") {
     .select(
       "id,title,kind,duration_min,is_free_sample,free_count,sort,pyq_year,subject_id,chapter_id,opens_at,hide_results,results_published_at,question_set_items(count)"
     )
+    // the database lets an admin read hidden sets too; student pages must not list them
+    .eq("published", true)
     .order("sort")
     .order("title");
   // students' own custom mocks never belong in the shared lists

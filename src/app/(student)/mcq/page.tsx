@@ -57,7 +57,7 @@ export default async function McqHub({ searchParams }: { searchParams: Promise<{
           <Alert tone="warning">That set is for enrolled students. Join the batch to unlock every MCQ.</Alert>
         </div>
       )}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-3">
         {sections.map(({ key, ...card }) => (
           <SectionCard key={key} href={`/mcq/${key}`} progress={progressOf.get(key)} {...card} />
         ))}

@@ -21,19 +21,18 @@ export function SectionCard({
   return (
     <Link
       href={href}
-      className="group flex flex-col gap-3 rounded-[20px] border border-b2-border bg-b2-dark p-4 transition-colors hover:border-b2-caribbean/50 active:scale-[0.99] sm:p-5"
+      // phones: a flat row (icon, name, ring); wider screens: a tile like on Home
+      className="group grid grid-cols-[auto_1fr_auto] content-start items-center gap-3 rounded-[20px] border border-b2-border bg-b2-dark p-4 transition-colors hover:border-b2-caribbean/50 active:scale-[0.99] sm:grid-cols-[1fr_auto] sm:items-start sm:p-5"
     >
-      <span className="flex items-start justify-between gap-2">
-        <span className={`grid size-14 flex-none place-items-center rounded-2xl ${tone}`}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`/icons/fluent/${icon}_3d.png`} alt="" width={40} height={40} className="size-10" />
-        </span>
-        {progress && <ProgressRing done={progress.done} total={progress.total} />}
+      <span className={`grid size-14 place-items-center justify-self-start rounded-2xl ${tone}`}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={`/icons/fluent/${icon}_3d.png`} alt="" width={40} height={40} className="size-10" />
       </span>
-      <span>
+      <span className="min-w-0 sm:order-last sm:col-span-2">
         <span className="block text-[15px] font-semibold leading-tight sm:text-base">{title}</span>
         <span className="mt-1 block text-[12.5px] leading-snug text-b2-pistachio sm:text-[13px]">{sub}</span>
       </span>
+      {progress && <ProgressRing done={progress.done} total={progress.total} />}
     </Link>
   );
 }
