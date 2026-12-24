@@ -16,7 +16,7 @@ const MAX_MINUTES = 300;
 export function CustomTestBuilder({ subjects }: { subjects: PickSubject[] }) {
   const router = useRouter();
   const [picks, setPicks] = useState<Record<string, number>>({});
-  const [open, setOpen] = useState<string | null>(subjects[0]?.name ?? null);
+  const [open, setOpen] = useState<string | null>(null);
   const [minutes, setMinutes] = useState<string | null>(null); // null = follow the question count
   const [negative, setNegative] = useState(true);
   const [busy, setBusy] = useState(false);
