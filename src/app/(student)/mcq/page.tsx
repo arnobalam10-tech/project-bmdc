@@ -5,6 +5,7 @@ import { requireUser } from "@/lib/access";
 import { freeQuestionCount, loadSets } from "@/lib/mcq";
 import { getSettings } from "@/lib/settings";
 import { FreeNote } from "@/components/mcq/FreeNote";
+import { ProgressRing } from "@/components/mcq/ProgressRing";
 import { Alert, PageHeader } from "@/components/ui/primitives";
 
 export const metadata: Metadata = { title: "MCQ" };
@@ -12,7 +13,8 @@ export const metadata: Metadata = { title: "MCQ" };
 export default async function McqHub({ searchParams }: { searchParams: Promise<{ locked?: string }> }) {
   const { locked } = await searchParams;
   const { supabase, profile, full } = await requireUser();
-  const sets = await loadSets(supabase);
+  const [sets, { data: progress }] = await Promise.all([loadSets(supabase), supabase.rpc("get_mcq_progress")]);
+  const progressOf = new Map(((progress ?? []) as { kind: string; total: number; done: number }[]).map((p) => [p.kind, p]));
   const [s, freeQ, { count: totalQ }] = full
     ? [null, 0, { count: 0 }]
     : await Promise.all([
@@ -63,8 +65,11 @@ export default async function McqHub({ searchParams }: { searchParams: Promise<{
             href={`/mcq/${key}`}
             className="group flex flex-col rounded-[20px] border border-b2-border bg-b2-dark p-5 transition-colors hover:border-b2-meadow sm:p-6"
           >
-            <span className="grid size-12 place-items-center rounded-2xl bg-b2-pine text-b2-meadow">
-              <Icon size={24} strokeWidth={1.75} />
+            <span className="flex items-start justify-between gap-3">
+              <span className="grid size-12 place-items-center rounded-2xl bg-b2-pine text-b2-meadow">
+                <Icon size={24} strokeWidth={1.75} />
+              </span>
+              {progressOf.has(key) && <ProgressRing done={progressOf.get(key)!.done} total={progressOf.get(key)!.total} />}
             </span>
             <h2 className="mt-4 text-[20px] font-medium tracking-[-0.01em]">{title}</h2>
             <p className="mt-1.5 flex-1 text-[15px] text-b2-pistachio">{body}</p>
@@ -73,10 +78,6 @@ export default async function McqHub({ searchParams }: { searchParams: Promise<{
             </p>
           </Link>
         ))}
-      </div>
-      <div className="mt-6 rounded-[20px] border border-b2-border bg-b2-dark p-5 text-[15px] text-b2-pistachio">
-        <b className="text-b2-flash">Practice</b> shows the answer and explanation right after each question.{" "}
-        <b className="text-b2-flash">Exam</b> is timed, lets you flag and review, and shows your score and all explanations at the end.
       </div>
     </>
   );

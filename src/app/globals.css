@@ -608,3 +608,12 @@ html[data-navloading]::after {
   -webkit-user-drag: none;
   user-select: none;
 }
+
+/* MCQ progress rings fill up when the page opens */
+@keyframes ring-fill {
+  from { stroke-dashoffset: var(--ring-len); }
+}
+.ring-fill { animation: ring-fill 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
+@media (prefers-reduced-motion: reduce) {
+  .ring-fill { animation: none; }
+}
