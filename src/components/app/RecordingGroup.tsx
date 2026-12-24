@@ -10,7 +10,7 @@ export function RecordingGroup({ name, count, children }: { name: string; count:
 
   return (
     <div
-      className={`overflow-hidden rounded-[20px] border bg-b2-caribbean/15 transition-colors duration-300 ${
+      className={`overflow-hidden rounded-[20px] border bg-b2-dark transition-colors duration-300 ${
         open ? "border-b2-caribbean" : "border-b2-caribbean/40 hover:border-b2-meadow"
       }`}
     >
@@ -19,7 +19,7 @@ export function RecordingGroup({ name, count, children }: { name: string; count:
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen((o) => !o)}
-        className="flex min-h-16 w-full items-center gap-3 px-5 py-3 text-left"
+        className="flex min-h-16 w-full items-center gap-3 bg-b2-caribbean/15 px-5 py-3 text-left"
       >
         <span className="min-w-0 flex-1">
           <span className="block text-[17px] font-semibold text-b2-meadow">{name}</span>
