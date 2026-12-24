@@ -15,6 +15,12 @@ export const metadata: Metadata = { title: "Classes" };
 type Rec = { id: string; title: string; duration_sec: number; class_code: string | null; is_free_sample: boolean; sort: number; chapter_id: string | null };
 type Chapter = { id: string; name: string; sort: number; subjects: { name: string; sort: number } | null };
 
+/** "W2C1" → "Class 4 · " (3 classes a week). */
+function classLabel(code: string | null) {
+  const m = code?.match(/^W(\d+)C(\d+)$/);
+  return m ? `Class ${(Number(m[1]) - 1) * 3 + Number(m[2])} · ` : "";
+}
+
 export default async function ClassesPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const { tab = "next" } = await searchParams;
   const { supabase, profile, full } = await requireUser();
@@ -58,12 +64,6 @@ export default async function ClassesPage({ searchParams }: { searchParams: Prom
     const later = numberedSchedule()
       .map((g) => ({ subject: g.subject, classes: g.classes.filter((c) => !datedTopics.has(c.topic)).map((c) => ({ ...c, n: ++n })) }))
       .filter((g) => g.classes.length);
-    const weeks = new Map<number, LiveSession[]>();
-    for (const s of dated) {
-      const w = Math.ceil((s.class_no ?? 1) / 3);
-      weeks.set(w, [...(weeks.get(w) ?? []), s]);
-    }
-
     const datedRow = (s: LiveSession) => {
       const no = s.class_no ?? 0;
       const code = `W${Math.ceil(no / 3)}C${((no - 1) % 3) + 1}`;
@@ -86,14 +86,14 @@ export default async function ClassesPage({ searchParams }: { searchParams: Prom
             </span>
           </span>
           {done ? (
-            full ? (
-              <Link href={recId ? `/classes/${recId}` : "/classes?tab=recorded"} className={btn("secondary", "sm")}>
-                <PlayCircle size={16} /> {recId ? "Watch recording" : "Recording soon"}
+            full && recId ? (
+              <Link href={`/classes/${recId}`} className={btn("secondary", "sm")}>
+                <PlayCircle size={16} /> Watch recording
               </Link>
             ) : (
-              <Pill tone="stone">
-                <Lock size={12} className="mr-1 inline" /> Recorded
-              </Pill>
+              <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-b2-caribbean">
+                <CheckCircle2 size={18} /> Done
+              </span>
             )
           ) : full && s.meet_url ? (
             <a href={s.meet_url} target="_blank" rel="noopener noreferrer" className={btn("primary", "sm")}>
@@ -123,12 +123,9 @@ export default async function ClassesPage({ searchParams }: { searchParams: Prom
               <EnrollButton s={s} email={profile.email ?? ""} />
             </div>
           )}
-          {[...weeks.entries()].map(([w, list]) => (
-            <section key={w}>
-              <h2 className="mb-3 text-sm font-semibold uppercase tracking-[0.14em] text-b2-caribbean">Week {w}</h2>
-              <ol className="divide-y divide-b2-divider overflow-hidden rounded-[20px] border border-b2-border bg-b2-dark">{list.map(datedRow)}</ol>
-            </section>
-          ))}
+          {dated.length > 0 && (
+            <ol className="divide-y divide-b2-divider overflow-hidden rounded-[20px] border border-b2-border bg-b2-dark">{dated.map(datedRow)}</ol>
+          )}
           {later.length > 0 && (
             <h2 className="pt-2 text-lg font-semibold">Upcoming classes</h2>
           )}
@@ -146,7 +143,7 @@ export default async function ClassesPage({ searchParams }: { searchParams: Prom
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block">{c.topic}</span>
-                      <span className="text-xs text-b2-pistachio">Class {c.n} · date to be announced</span>
+                      <span className="text-xs text-b2-pistachio">Class {c.n}</span>
                     </span>
                     <Pill tone="stone">Upcoming</Pill>
                   </li>
@@ -232,7 +229,7 @@ export default async function ClassesPage({ searchParams }: { searchParams: Prom
           <span className="min-w-0 flex-1">
             <span className="block truncate">{r.title}</span>
             <span className="text-xs text-b2-pistachio">
-              {r.class_code ? `${r.class_code.replace("W", "Week ").replace("C", " · Class ")} · ` : ""}
+              {classLabel(r.class_code)}
               {r.duration_sec ? `${Math.round(r.duration_sec / 60)} min` : ""}
             </span>
           </span>

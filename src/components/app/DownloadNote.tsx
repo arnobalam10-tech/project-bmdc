@@ -3,9 +3,10 @@
 import { useState } from "react";
 import { Download } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { btn } from "@/components/ui/Button";
 
 /** Saves a note's PDF. A fresh link on each tap, so it still works after the page has been open a long time. */
-export function DownloadNote({ path, title, className = "" }: { path: string; title: string; className?: string }) {
+export function DownloadNote({ path, title, className = "", labelled = false }: { path: string; title: string; className?: string; labelled?: boolean }) {
   const [saving, setSaving] = useState(false);
 
   const download = async () => {
@@ -24,9 +25,10 @@ export function DownloadNote({ path, title, className = "" }: { path: string; ti
       title="Download PDF"
       disabled={saving}
       onClick={download}
-      className={`pressable grid flex-none place-items-center text-b2-meadow disabled:opacity-50 ${className}`}
+      className={labelled ? btn("primary", "sm", `flex-none ${className}`) : `pressable grid flex-none place-items-center text-b2-meadow disabled:opacity-50 ${className}`}
     >
-      <Download size={18} />
+      <Download size={labelled ? 16 : 18} />
+      {labelled && "Download"}
     </button>
   );
 }

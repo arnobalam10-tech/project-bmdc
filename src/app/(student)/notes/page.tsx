@@ -61,7 +61,7 @@ export default async function NotesPage() {
                                 {n.is_free_sample && !full && <Pill>Free</Pill>}
                               </Link>
                               {open && (
-                                <DownloadNote path={n.storage_path} title={n.title} className="size-12 rounded-2xl border border-b2-border bg-b2-dark hover:border-b2-meadow" />
+                                <DownloadNote path={n.storage_path} title={n.title} labelled />
                               )}
                             </li>
                           );
