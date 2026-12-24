@@ -8,6 +8,7 @@ import { numberedSchedule } from "@/lib/schedule";
 import { fmtDate, fmtDateTime, fmtTime, isPast } from "@/lib/format";
 import { LiveSessionCard, type LiveSession } from "@/components/app/LiveSessionCard";
 import { EnrollButton } from "@/components/enroll/Enroll";
+import { RecordingGroup } from "@/components/app/RecordingGroup";
 import { Card, EmptyState, PageHeader, Pill } from "@/components/ui/primitives";
 
 export const metadata: Metadata = { title: "Classes" };
@@ -15,10 +16,19 @@ export const metadata: Metadata = { title: "Classes" };
 type Rec = { id: string; title: string; duration_sec: number; class_code: string | null; is_free_sample: boolean; sort: number; chapter_id: string | null };
 type Chapter = { id: string; name: string; sort: number; subjects: { name: string; sort: number } | null };
 
-/** "W2C1" → "Class 4 · " (3 classes a week). */
+/** The class numbers a recording covers: "C3" → [3], "C5-6" → [5, 6], old style "W2C1" → [4]. */
+function classNumbers(code: string | null) {
+  const m = code?.match(/^(?:W(\d+))?C(\d+)(?:-(\d+))?$/);
+  if (!m) return [];
+  const offset = m[1] ? (Number(m[1]) - 1) * 3 : 0;
+  const first = offset + Number(m[2]);
+  const last = m[3] ? offset + Number(m[3]) : first;
+  return Array.from({ length: Math.max(last - first + 1, 1) }, (_, i) => first + i);
+}
+
 function classLabel(code: string | null) {
-  const m = code?.match(/^W(\d+)C(\d+)$/);
-  return m ? `Class ${(Number(m[1]) - 1) * 3 + Number(m[2])} · ` : "";
+  const n = classNumbers(code);
+  return n.length ? `Class ${n.length > 1 ? `${n[0]}–${n[n.length - 1]}` : n[0]} · ` : "";
 }
 
 export default async function ClassesPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
@@ -56,7 +66,7 @@ export default async function ClassesPage({ searchParams }: { searchParams: Prom
     const dated = ((sData ?? []) as LiveSession[])
       .filter((s) => s.class_no)
       .sort((a, b) => (a.class_no ?? 0) - (b.class_no ?? 0));
-    const recByCode = new Map((rData ?? []).filter((r) => r.class_code).map((r) => [r.class_code as string, r.id as string]));
+    const recByClass = new Map((rData ?? []).flatMap((r) => classNumbers(r.class_code).map((no) => [no, r.id as string] as const)));
     // Topics already given a date. "GIT" on the poster is the curriculum's Gastroenterology class.
     const datedTopics = new Set(dated.flatMap((s) => (s.title.startsWith("GIT") ? [s.title, "Gastroenterology"] : [s.title])));
     // Classes that have no date yet: the rest of the curriculum, numbered after the dated ones.
@@ -66,9 +76,8 @@ export default async function ClassesPage({ searchParams }: { searchParams: Prom
       .filter((g) => g.classes.length);
     const datedRow = (s: LiveSession) => {
       const no = s.class_no ?? 0;
-      const code = `W${Math.ceil(no / 3)}C${((no - 1) % 3) + 1}`;
       const done = isPast(s.starts_at, s.duration_min * 60_000);
-      const recId = recByCode.get(code);
+      const recId = recByClass.get(no);
       const day = new Date(s.starts_at);
       return (
         <li key={s.id} className="flex min-h-16 flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-5">
@@ -197,7 +206,8 @@ export default async function ClassesPage({ searchParams }: { searchParams: Prom
     supabase.from("chapters").select("id,name,sort,subjects(name,sort)").order("sort"),
     supabase.from("watch_progress").select("recording_id,completed,last_position"),
   ]);
-  const recs = (recRes.data ?? []) as Rec[];
+  // class order, so Part 1 comes before Part 2
+  const recs = ((recRes.data ?? []) as Rec[]).sort((a, b) => (classNumbers(a.class_code)[0] ?? 0) - (classNumbers(b.class_code)[0] ?? 0));
   const chapters = (chRes.data ?? []) as unknown as Chapter[];
   const progress = new Map((progRes.data ?? []).map((p) => [p.recording_id, p]));
   const withRecs = chapters.filter((c) => recs.some((r) => r.chapter_id === c.id));
@@ -259,19 +269,14 @@ export default async function ClassesPage({ searchParams }: { searchParams: Prom
             <section key={subject}>
               <h2 className="mb-3 text-sm font-semibold uppercase tracking-[0.14em] text-b2-caribbean">{subject}</h2>
               <div className="space-y-3">
-                {chs.map((c) => (
-                  <details key={c.id} open className="group rounded-[20px] border border-b2-border bg-b2-dark">
-                    <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between px-5 font-medium [&::-webkit-details-marker]:hidden">
-                      {c.name}
-                      <span className="text-sm text-b2-pistachio">{recs.filter((r) => r.chapter_id === c.id).length} classes</span>
-                    </summary>
-                    <ul className="divide-y divide-b2-divider border-t border-b2-divider">
-                      {recs
-                        .filter((r) => r.chapter_id === c.id)
-                        .map(item)}
-                    </ul>
-                  </details>
-                ))}
+                {chs.map((c) => {
+                  const list = recs.filter((r) => r.chapter_id === c.id);
+                  return (
+                    <RecordingGroup key={c.id} name={c.name} count={list.reduce((n, r) => n + Math.max(classNumbers(r.class_code).length, 1), 0)}>
+                      {list.map(item)}
+                    </RecordingGroup>
+                  );
+                })}
               </div>
             </section>
           ))}
