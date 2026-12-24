@@ -10,8 +10,8 @@ export function RecordingGroup({ name, count, children }: { name: string; count:
 
   return (
     <div
-      className={`overflow-hidden rounded-[20px] border bg-b2-dark transition-colors duration-300 ${
-        open ? "border-b2-caribbean" : "border-b2-border hover:border-b2-meadow"
+      className={`overflow-hidden rounded-[20px] border bg-b2-caribbean/15 transition-colors duration-300 ${
+        open ? "border-b2-caribbean" : "border-b2-caribbean/40 hover:border-b2-meadow"
       }`}
     >
       <button
@@ -29,7 +29,7 @@ export function RecordingGroup({ name, count, children }: { name: string; count:
         </span>
         <span
           className={`grid size-9 flex-none place-items-center rounded-full transition-[transform,background-color,color] duration-300 motion-reduce:transition-none ${
-            open ? "rotate-180 bg-b2-caribbean text-b2-ink" : "bg-b2-pine text-b2-meadow"
+            open ? "rotate-180 bg-b2-caribbean text-b2-ink" : "bg-b2-caribbean/20 text-b2-meadow"
           }`}
         >
           <ChevronDown size={18} />
