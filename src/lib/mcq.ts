@@ -12,7 +12,8 @@ export async function loadSets(supabase: Sb, kind?: "pyq" | "model" | "topic") {
     )
     .order("sort")
     .order("title");
-  if (kind) q = q.eq("kind", kind);
+  // students' own custom mocks never belong in the shared lists
+  q = kind ? q.eq("kind", kind) : q.neq("kind", "custom");
   const [{ data: sets }, { data: attempts }] = await Promise.all([
     q,
     supabase.from("attempts").select("set_id,score,n_questions").eq("mode", "exam").not("submitted_at", "is", null),

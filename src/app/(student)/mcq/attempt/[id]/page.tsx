@@ -5,7 +5,7 @@ import { Lock } from "lucide-react";
 import { requireUser } from "@/lib/access";
 import { PracticeRunner } from "@/components/mcq/PracticeRunner";
 import { ExamRunner } from "@/components/mcq/ExamRunner";
-import type { AttemptData } from "@/components/mcq/types";
+import { listHref, type AttemptData } from "@/components/mcq/types";
 import { B2Mark } from "@/components/brand/B2";
 import { BackLink } from "@/components/app/BackLink";
 import { LockedQuestions } from "@/components/mcq/LockedQuestions";
@@ -23,12 +23,16 @@ export default async function AttemptPage({ params }: { params: Promise<{ id: st
   if (error || !data) notFound();
   const d = data as AttemptData;
 
+  // a custom mock can be taken without negative marking
+  const negative =
+    d.set.kind !== "custom" || ((await supabase.from("question_sets").select("negative_marking").eq("id", d.set.id).maybeSingle()).data?.negative_marking ?? true);
+
   if (!d.attempt.submitted_at) {
     const locked =
       d.locked_count > 0 ? (
         <LockedQuestions lockedCount={d.locked_count} total={d.set.total_questions} s={await getSettings()} email={profile.email ?? ""} />
       ) : null;
-    return d.attempt.mode === "exam" ? <ExamRunner data={d} locked={locked} /> : <PracticeRunner data={d} locked={locked} />;
+    return d.attempt.mode === "exam" ? <ExamRunner data={d} locked={locked} negative={negative} /> : <PracticeRunner data={d} locked={locked} />;
   }
 
   // ───── mock with results not yet published ─────
@@ -82,10 +86,10 @@ export default async function AttemptPage({ params }: { params: Promise<{ id: st
   const started = new Date(a.started_at).getTime();
   const used = Math.max(0, Math.round((new Date(a.submitted_at!).getTime() - started) / 60000));
 
-  const sectionLabel = { pyq: "Previous-year questions", model: "Model tests", topic: "Topic-wise" }[d.set.kind];
+  const sectionLabel = { pyq: "Previous-year questions", model: "Model tests", topic: "Topic-wise", custom: "Custom mock" }[d.set.kind];
   return (
     <div className="space-y-6">
-      <BackLink href={`/mcq/${d.set.kind}`} label={sectionLabel} />
+      <BackLink href={listHref(d.set.kind)} label={sectionLabel} />
       <div className="b2-film spring rounded-[32px] p-6 text-center sm:p-10">
         <B2Mark className="is-heartbeat mx-auto" size={64} decorative />
         <p className="mt-4 text-sm font-semibold uppercase tracking-[0.16em]">
@@ -95,7 +99,7 @@ export default async function AttemptPage({ params }: { params: Promise<{ id: st
           {score.toFixed(2)}
           <span className="text-2xl font-normal text-b2-flash/70"> / {max}</span>
         </p>
-        <p className="mt-2 text-lg">{pct}% · RQE marking</p>
+        <p className="mt-2 text-lg">{pct}% · {negative ? "RQE marking" : "no negative marking"}</p>
         <div className="mt-6 flex flex-wrap justify-center gap-2 text-sm">
           <span className="rounded-full bg-b2-black/50 px-3 py-1.5">✓ {a.n_correct} correct</span>
           <span className="rounded-full bg-b2-black/50 px-3 py-1.5">✗ {a.n_wrong} wrong</span>
@@ -208,7 +212,7 @@ export default async function AttemptPage({ params }: { params: Promise<{ id: st
             </SubmitButton>
           </form>
         )}
-        <Link href={`/mcq/${d.set.kind}`} className={btn("ghost", "lg", "flex-1")}>
+        <Link href={listHref(d.set.kind)} className={btn("ghost", "lg", "flex-1")}>
           Back to {sectionLabel}
         </Link>
       </div>

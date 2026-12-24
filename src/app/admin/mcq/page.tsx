@@ -15,6 +15,7 @@ export default async function McqAdmin() {
   const { data } = await supabase
     .from("question_sets")
     .select("id,title,kind,duration_min,is_free_sample,free_count,published,sort,hide_results,question_set_items(count)")
+    .neq("kind", "custom") // students' own mocks would crowd out the real sets
     .order("kind")
     .order("sort")
     .order("title");

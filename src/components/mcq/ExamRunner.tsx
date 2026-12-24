@@ -8,7 +8,7 @@ import { signalNavStart } from "@/components/app/NavigationProgress";
 import { btn } from "@/components/ui/Button";
 import { B2Mark } from "@/components/brand/B2";
 import { QuestionCard } from "./QuestionCard";
-import { sourceLine, type AttemptData } from "./types";
+import { listHref, sourceLine, type AttemptData } from "./types";
 
 type Answers = Record<string, boolean | null>;
 
@@ -21,7 +21,7 @@ function fmt(ms: number) {
 }
 
 /** Exam mode: server-anchored countdown, autosave, flag & palette, auto-submit at 0. */
-export function ExamRunner({ data, locked }: { data: AttemptData; locked?: React.ReactNode }) {
+export function ExamRunner({ data, locked, negative = true }: { data: AttemptData; locked?: React.ReactNode; negative?: boolean }) {
   const router = useRouter();
   const supabase = useMemo(() => createClient(), []);
   const qs = data.questions;
@@ -295,7 +295,7 @@ export function ExamRunner({ data, locked }: { data: AttemptData; locked?: React
                   setLeaving(true);
                   await flush();
                   signalNavStart();
-                  router.push(`/mcq/${data.set.kind}`);
+                  router.push(listHref(data.set.kind));
                 }}
                 className={btn("secondary", "md", "flex-1")}
               >
@@ -326,7 +326,7 @@ export function ExamRunner({ data, locked }: { data: AttemptData; locked?: React
                 <p className="text-xl font-semibold">Submit your exam?</p>
                 <p className="mt-2 text-b2-pistachio">
                   {blankStatements > 0
-                    ? `You have ${blankStatements} blank statement${blankStatements === 1 ? "" : "s"}. A blank scores 0; a wrong answer costs 0.06.`
+                    ? `You have ${blankStatements} blank statement${blankStatements === 1 ? "" : "s"}. A blank scores 0; ${negative ? "a wrong answer costs 0.06" : "there is no negative marking"}.`
                     : "You've answered every statement."}
                   {flags.size > 0 && ` ${flags.size} question${flags.size === 1 ? " is" : "s are"} flagged for review.`}
                 </p>

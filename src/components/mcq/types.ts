@@ -38,7 +38,7 @@ export type AttemptData = {
   set: {
     id: string;
     title: string;
-    kind: "pyq" | "model" | "topic";
+    kind: "pyq" | "model" | "topic" | "custom";
     duration_min: number;
     total_questions: number;
     hide_results?: boolean;
@@ -51,7 +51,10 @@ export type AttemptData = {
   questions: Question[];
 };
 
-export const KIND_LABEL = { pyq: "Previous year", model: "Model test", topic: "Topic-wise" } as const;
+export const KIND_LABEL = { pyq: "Previous year", model: "Model test", topic: "Topic-wise", custom: "Custom mock" } as const;
+
+/** Where a set of this kind is listed. */
+export const listHref = (kind: AttemptData["set"]["kind"]) => (kind === "custom" ? "/custom-test" : `/mcq/${kind}`);
 
 export function sourceLine(q: Question, kind: AttemptData["set"]["kind"]) {
   const bits = [q.pyq_year ? `Previous year ${q.pyq_session ?? ""} ${q.pyq_year}`.replace(/\s+/g, " ") : KIND_LABEL[kind], q.subject, q.chapter];

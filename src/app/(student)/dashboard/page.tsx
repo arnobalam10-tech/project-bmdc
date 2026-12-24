@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, CalendarDays, Lock } from "lucide-react";
+import { ArrowRight, CalendarDays, Lock, SlidersHorizontal } from "lucide-react";
 import { cookies, headers } from "next/headers";
 import { after } from "next/server";
 import { requireUser } from "@/lib/access";
@@ -24,6 +24,7 @@ const TILES: Tile[] = [
   { href: "/mcq/pyq", title: "Past papers", sub: "BMDC questions 2017–2026", icon: "clipboard", tone: "bg-[#2CC295]/12" },
   { href: "/mcq/topic", title: "Topic-wise MCQs", sub: "Practise chapter by chapter", icon: "open_book", tone: "bg-[#5B9BFF]/12" },
   { href: "/mcq/model", title: "Mock exams", sub: "100 questions · 100 minutes", icon: "stopwatch", tone: "bg-[#F5B13D]/14" },
+  { href: "/custom-test", title: "Build your own mock", sub: "Your topics, time and marking", icon: "", tone: "bg-[#00DF81]/15" },
   { href: "/mistakes", title: "My mistakes", sub: "Re-try what you got wrong", icon: "bullseye", tone: "bg-[#FF6B6B]/12" },
   { href: "/flashcards", title: "Flashcards", sub: "Quick revision by topic", icon: "card_index", tone: "bg-[#7C9CFF]/12" },
   { href: "/classes?tab=recorded", title: "Recorded classes", sub: "Rewatch any class", icon: "clapper_board", tone: "bg-[#FF7A90]/12" },
@@ -130,7 +131,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
               href={href}
               className="group relative flex flex-col gap-3 rounded-[20px] border border-b2-border bg-b2-dark p-4 transition-colors hover:border-b2-caribbean/50 active:scale-[0.99] sm:p-5"
             >
-              {href === "/flashcards" && !full && (
+              {(href === "/flashcards" || href === "/custom-test") && !full && (
                 <span className="absolute right-3 top-3 grid size-7 place-items-center rounded-full bg-b2-pine text-b2-pistachio" aria-label="Locked">
                   <Lock size={14} />
                 </span>
@@ -141,7 +142,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                 </span>
               )}
               <span className={`grid size-14 place-items-center rounded-2xl ${tone}`}>
-                <Icon3D name={icon} />
+                {icon ? <Icon3D name={icon} /> : <SlidersHorizontal size={30} strokeWidth={2.25} className="text-b2-caribbean" />}
               </span>
               <span>
                 <span className="block text-[15px] font-semibold leading-tight sm:text-base">{title}</span>
