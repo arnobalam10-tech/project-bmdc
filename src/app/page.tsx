@@ -18,6 +18,7 @@ import { PixelEvent } from "@/components/app/MetaPixel";
 import { COURSE } from "@/lib/pixel";
 import { Header, MobileCtaBar } from "@/components/landing/client";
 import { CourseOutline } from "@/components/landing/CourseOutline";
+import { ProgressShowcase } from "@/components/landing/ProgressShowcase";
 import { WhatsAppIcon } from "@/components/brand/WhatsAppIcon";
 import { getSettings, waLink } from "@/lib/settings";
 import { fmtDate, fmtTime, isPast, taka } from "@/lib/format";
@@ -112,11 +113,10 @@ export default async function Home() {
             >
               Questions? Message us · <span className="font-semibold">{s.whatsapp_number}</span>
             </a>
-            <div className="mx-auto mt-3 grid max-w-[420px] grid-cols-3 divide-x divide-b2-flash/15 rounded-2xl border border-b2-flash/15 bg-b2-black/30 py-3 sm:mt-6 sm:max-w-[560px] sm:py-4">
+            <div className="mx-auto mt-3 grid max-w-[320px] grid-cols-2 divide-x divide-b2-flash/15 rounded-2xl border border-b2-flash/15 bg-b2-black/30 py-3 sm:mt-6 sm:max-w-[380px] sm:py-4">
               {[
                 ["48", "live classes"],
                 ["2017–25", "past papers"],
-                [fmtDate(s.default_access_end, { year: undefined, month: "short" }), "access till"],
               ].map(([n, l]) => (
                 <div key={l}>
                   <p className="tabular text-[19px] font-semibold text-white sm:text-2xl">{n}</p>
@@ -334,6 +334,8 @@ export default async function Home() {
             <PhoneMock />
           </div>
         </section>
+
+        <ProgressShowcase />
 
         {/* ───────── INSTRUCTORS ───────── */}
         <section id="instructors" className="px-4 py-8 sm:px-6 sm:py-16 md:py-24">

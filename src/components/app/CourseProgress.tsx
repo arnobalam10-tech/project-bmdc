@@ -28,12 +28,12 @@ const hrs = (sec: number) => {
   return h ? (m ? `${h}h ${m}m` : `${h}h`) : `${m}m`;
 };
 
-function Ring({ id, done, total, from, to, label }: { id: string; done: number; total: number; from: string; to: string; label: string }) {
+export function Ring({ id, done, total, from, to, label, compact = false }: { id: string; done: number; total: number; from: string; to: string; label: string; compact?: boolean }) {
   const r = 62;
   const c = 2 * Math.PI * r;
   const share = total ? Math.min(done / total, 1) : 0;
   return (
-    <div className="relative grid size-40 place-items-center sm:size-44" role="img" aria-label={`${label}: ${percent(done, total)}`}>
+    <div className={`relative grid place-items-center ${compact ? "size-32 sm:size-44" : "size-40 sm:size-44"}`} role="img" aria-label={`${label}: ${percent(done, total)}`}>
       <svg viewBox="0 0 160 160" className="absolute inset-0 size-full -rotate-90" aria-hidden>
         <defs>
           <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
@@ -58,7 +58,7 @@ function Ring({ id, done, total, from, to, label }: { id: string; done: number; 
           />
         )}
       </svg>
-      <span className="tabular text-4xl font-semibold tracking-[-0.03em]">{percent(done, total)}</span>
+      <span className={`tabular font-semibold tracking-[-0.03em] ${compact ? "text-[28px] sm:text-4xl" : "text-4xl"}`}>{percent(done, total)}</span>
     </div>
   );
 }
