@@ -12,7 +12,7 @@ export type SetSummary = {
   is_free_sample: boolean;
   free_count: number;
   count: number;
-  best: number | null; // best exam %
+  highest: number | null; // highest exam % among all students
   opens_at?: string | null; // scheduled mock: not open before this
   hide_results?: boolean; // one exam attempt, results published later
   results_published?: boolean;
@@ -67,7 +67,7 @@ export function SetRow({ set, full, enroll, done }: { set: SetSummary; full: boo
             </>
           )}{" "}
           · <Timer size={14} className="inline -translate-y-px" /> {minutes} min
-          {set.best !== null && <span className="ml-2 text-b2-caribbean">Best {set.best}%</span>}
+          {set.highest !== null && <span className="ml-2 text-b2-caribbean">Highest score {set.highest}%</span>}
         </p>
         {/* not for a locked set, or a mock whose answers aren't out yet */}
         {access.mode !== "locked" && !(set.hide_results && !set.results_published) && <SetProgress done={done} total={set.count} />}
