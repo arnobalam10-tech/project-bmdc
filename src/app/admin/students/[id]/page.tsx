@@ -4,10 +4,11 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, MessageCircle } from "lucide-react";
 import { accessStatus, requireAdmin, type Profile } from "@/lib/access";
 import { getSettings, waLink } from "@/lib/settings";
-import { fmtDate, fmtDateTime, hours, taka } from "@/lib/format";
+import { fmtDate, fmtDateTime, taka } from "@/lib/format";
 import { Card, Pill, StatTile } from "@/components/ui/primitives";
 import { SubmitButton } from "@/components/ui/client";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
+import { CourseProgress, type CourseStats } from "@/components/app/CourseProgress";
 import { btn } from "@/components/ui/Button";
 import { markPaid, resetDevice, revokeAccess, saveAdminNote, setAccessEnd, setDeviceLimit, setGrace } from "../../actions";
 
@@ -16,17 +17,16 @@ export const metadata: Metadata = { title: "Student" };
 export default async function StudentDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const { supabase } = await requireAdmin();
-  const [{ data: p }, s, { data: devices }, { data: payments }, { data: attempts }, { data: watch }] = await Promise.all([
+  const [{ data: p }, s, { data: devices }, { data: payments }, { data: attempts }, { data: course }] = await Promise.all([
     supabase.from("profiles").select("*").eq("id", id).maybeSingle<Profile>(),
     getSettings(),
     supabase.from("devices").select("*").eq("user_id", id).order("bound_at"),
     supabase.from("payments").select("*").eq("user_id", id).order("created_at", { ascending: false }),
     supabase.from("attempts").select("id,mode,score,n_questions,submitted_at,question_sets(title)").eq("user_id", id).order("started_at", { ascending: false }).limit(10),
-    supabase.from("watch_progress").select("seconds_watched").eq("user_id", id),
+    supabase.rpc("get_course_progress", { p_user: id }),
   ]);
   if (!p) notFound();
   const status = accessStatus(p);
-  const watched = (watch ?? []).reduce((n, w) => n + w.seconds_watched, 0);
   const endDefault = p.access_expires_at
     ? new Date(p.access_expires_at).toLocaleDateString("en-CA", { timeZone: "Asia/Dhaka" })
     : s.default_access_end;
@@ -66,6 +66,8 @@ export default async function StudentDetail({ params }: { params: Promise<{ id: 
           </div>
         </div>
       </Card>
+
+      {course && <CourseProgress stats={course as CourseStats} admin />}
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
@@ -189,9 +191,8 @@ export default async function StudentDetail({ params }: { params: Promise<{ id: 
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <StatTile label="Attempts" value={attempts?.length ?? 0} hint="last 10 shown" />
-        <StatTile label="Hours watched" value={hours(watched)} />
         <StatTile label="Payments" value={payments?.length ?? 0} />
         <StatTile label="Paid total" value={taka((payments ?? []).reduce((n, x) => n + x.amount, 0))} />
       </div>

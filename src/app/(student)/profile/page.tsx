@@ -33,7 +33,6 @@ export default async function ProfilePage() {
     supabase.from("devices").select("user_agent,bound_at").order("bound_at").limit(1).maybeSingle(),
   ]);
   const st = (statsData ?? {}) as Partial<Stats>;
-  const accuracy = st.options_answered ? Math.round((100 * (st.options_correct ?? 0)) / st.options_answered) : null;
   const statusPill =
     status === "paid" ? (
       <Pill tone="caribbean">Enrolled{profile.access_expires_at ? ` · until ${fmtDate(profile.access_expires_at)}` : ""}</Pill>
@@ -68,7 +67,7 @@ export default async function ProfilePage() {
         </p>
       </Card>
 
-      {courseData && <CourseProgress stats={courseData as CourseStats} accuracy={accuracy} />}
+      {courseData && <CourseProgress stats={courseData as CourseStats} />}
 
       <div className="grid grid-cols-2 gap-3">
         <StatTile

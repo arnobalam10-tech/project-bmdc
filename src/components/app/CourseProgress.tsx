@@ -9,6 +9,8 @@ export type CourseStats = {
   classes_completed: number;
   mcq_total: number;
   mcq_done: number;
+  options_correct: number;
+  options_answered: number;
 };
 
 /** Never shows 100% until every bit is done, nor 0% once something is. */
@@ -75,13 +77,14 @@ function Panel({ icon, title, ring, main, action }: { icon: React.ReactNode; tit
   );
 }
 
-/** The two course-wide rings on the profile page. */
-export function CourseProgress({ stats, accuracy }: { stats: CourseStats; accuracy: number | null }) {
+/** The two course-wide rings: on a student's profile, and (read only) on their page in the admin panel. */
+export function CourseProgress({ stats, admin = false }: { stats: CourseStats; admin?: boolean }) {
+  const accuracy = stats.options_answered ? Math.round((100 * stats.options_correct) / stats.options_answered) : null;
   const { video_total_sec: vt, video_watched_sec: vw, mcq_total: qt, mcq_done: qd } = stats;
   return (
     <section className="rounded-[20px] border border-b2-border bg-b2-dark p-4 sm:p-6">
-      <p className="font-semibold">Your course progress</p>
-      <p className="mt-1 text-sm text-b2-pistachio">Fill both rings before exam day.</p>
+      <p className="font-semibold">{admin ? "Course progress" : "Your course progress"}</p>
+      {!admin && <p className="mt-1 text-sm text-b2-pistachio">Fill both rings before exam day.</p>}
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <Panel
           icon={<CirclePlay size={18} className="text-b2-caribbean" />}
@@ -95,9 +98,11 @@ export function CourseProgress({ stats, accuracy }: { stats: CourseStats; accura
           ring={<Ring id="ring-mcq" done={qd} total={qt} from="#4f7dff" to="#38cfe8" label="MCQs completed" />}
           main={accuracy !== null ? `${accuracy}% accuracy` : null}
           action={
-            <Link href="/mistakes" className={btn("secondary", "md", "w-full")}>
-              <Wrench size={16} /> Fix my mistakes
-            </Link>
+            !admin && (
+              <Link href="/mistakes" className={btn("secondary", "md", "w-full")}>
+                <Wrench size={16} /> Fix my mistakes
+              </Link>
+            )
           }
         />
       </div>
