@@ -1,18 +1,13 @@
 import Link from "next/link";
 import {
   ArrowRight,
-  BookOpenCheck,
   CalendarDays,
   Check,
-  ClipboardList,
-  FileText,
   MessageCircle,
   PlayCircle,
   Quote,
   ShieldCheck,
   Sparkles,
-  Timer,
-  Video,
   X,
 } from "lucide-react";
 import { B2Logo, B2Mark } from "@/components/brand/B2";
@@ -45,12 +40,12 @@ const INSTRUCTORS = [
 ];
 
 const FEATURES = [
-  { icon: Video, title: "Live classes, 3 classes a week", body: "48 structured classes over 16 weeks on Google Meet, from Medicine to Obstetrics." },
-  { icon: PlayCircle, title: "Every class recorded", body: "Missed one? Rewatch any class, chapter by chapter, any time." },
-  { icon: ClipboardList, title: "All previous BMDC papers", body: "Structured according to the BMDC exam pattern." },
-  { icon: BookOpenCheck, title: "Topic-wise MCQ practice", body: "True/False MCQs by chapter. Instant answers and explanations after every question." },
-  { icon: Timer, title: "Real timed mock exams", body: "100 questions, 100 minutes, the exact BMDC exam marking. Know your score before exam day." },
-  { icon: FileText, title: "Chapter-wise notes", body: "Clean, exam-focused PDF notes for every chapter, inside the platform." },
+  { icon: "video_camera", tone: "bg-[#5B9BFF]/15", title: "Live classes, 3 classes a week", body: "48 structured classes over 16 weeks on Google Meet, from Medicine to Obstetrics." },
+  { icon: "clapper_board", tone: "bg-[#B57BFF]/15", title: "Every class recorded", body: "Missed one? Rewatch any class, chapter by chapter, any time." },
+  { icon: "clipboard", tone: "bg-[#FF8A65]/15", title: "All previous BMDC papers", body: "Structured according to the BMDC exam pattern." },
+  { icon: "bullseye", tone: "bg-[#FF6B81]/15", title: "Topic-wise MCQ practice", body: "True/False MCQs by chapter. Instant answers and explanations after every question." },
+  { icon: "stopwatch", tone: "bg-[#F5B13D]/18", title: "Real timed mock exams", body: "100 questions, 100 minutes, the exact BMDC exam marking. Know your score before exam day." },
+  { icon: "memo", tone: "bg-[#38CFE8]/15", title: "Chapter-wise notes", body: "Clean, exam-focused PDF notes for every chapter, inside the platform." },
 ];
 
 const FAQ = [
@@ -87,7 +82,7 @@ export default async function Home() {
               <B2Mark className="is-intro mx-auto mb-7" size={96} />
             </div>
             <div className="flex flex-wrap justify-center gap-1.5 text-[11.5px] font-semibold uppercase tracking-[0.1em] sm:gap-2 sm:text-[13px]">
-              <span className="rounded-full bg-b2-caribbean px-2.5 py-1 text-b2-ink sm:px-3.5 sm:py-1.5">April 2027 batch</span>
+              <span className="rounded-full bg-white px-2.5 py-1 text-b2-ink sm:px-3.5 sm:py-1.5">April 2027 batch</span>
               <span className="rounded-full border border-b2-flash/25 px-2.5 py-1 text-b2-flash/90 sm:px-3.5 sm:py-1.5">100% online</span>
             </div>
             <h1 className="mt-4 text-[40px] font-semibold leading-[1] tracking-[-0.04em] sm:mt-5 sm:text-6xl md:text-[76px]">
@@ -104,7 +99,7 @@ export default async function Home() {
               </ButtonLink>
               <a
                 href="/group"
-                className={btn("secondary", "lg", "!border-[#25D366] !bg-[#25D366] !text-white hover:!bg-[#1ebe5b]")}
+                className={btn("secondary", "lg", "!border-white/30 !bg-white/10 !text-white hover:!bg-white/20")}
               >
                 <WhatsAppIcon size={22} /> Join our free WhatsApp group
               </a>
@@ -124,8 +119,8 @@ export default async function Home() {
                 [fmtDate(s.default_access_end, { year: undefined, month: "short" }), "access till"],
               ].map(([n, l]) => (
                 <div key={l}>
-                  <p className="tabular text-[19px] font-semibold text-b2-caribbean sm:text-2xl">{n}</p>
-                  <p className="text-[11.5px] text-b2-pistachio sm:text-sm">{l}</p>
+                  <p className="tabular text-[19px] font-semibold text-white sm:text-2xl">{n}</p>
+                  <p className="text-[11.5px] text-white/70 sm:text-sm">{l}</p>
                 </div>
               ))}
             </div>
@@ -145,10 +140,13 @@ export default async function Home() {
             <B2Mark className="is-heartbeat pointer-events-none !absolute -bottom-16 -right-16 opacity-30" size={300} decorative />
             {workshopOver ? (
               <div className="max-w-[640px]">
-                <p className="eyebrow !text-b2-flash">Missed the workshop?</p>
-                <h2 className="mt-3 text-[26px] font-semibold leading-tight tracking-[-0.03em] sm:text-[34px] md:text-5xl">
-                  The batch starts {fmtDate(s.batch_start, { year: undefined })}. Your seat is waiting.
+                <h2 className="text-[26px] font-semibold leading-tight tracking-[-0.03em] sm:text-[34px] md:text-5xl">
+                  The batch {isPast(s.batch_start) ? "started" : "starts"} {fmtDate(s.batch_start, { year: undefined })}. Your seat is waiting.
                 </h2>
+                <p className="mt-4 flex gap-3 text-[15px] leading-relaxed text-white/90 sm:text-lg">
+                  <PlayCircle className="mt-0.5 flex-none" size={22} />
+                  <span>Missed the start? Every live class is recorded. Watch the ones you missed, right from the very first class, and join in any time.</span>
+                </p>
                 <div className="mt-8">
                   <ButtonLink href="/enroll" variant="white" size="lg">
                     Join the batch →
@@ -197,7 +195,7 @@ export default async function Home() {
                   <div className="mt-3 sm:mt-4">
                     <Countdown to={s.workshop_at} size="lg" doneLabel="Workshop is live" />
                   </div>
-                  <a href="/group" className={btn("secondary", "lg", "mt-5 w-full !border-[#25D366] !bg-[#25D366] !text-white hover:!bg-[#1ebe5b] sm:mt-8")}>
+                  <a href="/group" className={btn("secondary", "lg", "mt-5 w-full !border-white/30 !bg-white/10 !text-white hover:!bg-white/20 sm:mt-8")}>
                     <WhatsAppIcon size={22} /> Join our WhatsApp group
                   </a>
                   <p className="mt-2 text-center text-[13px] text-b2-pistachio sm:mt-3 sm:text-sm">
@@ -230,10 +228,11 @@ export default async function Home() {
               sub="You've already done the hard part. Here's the plan for the last step: clear classes, every previous paper, and practice that feels like exam day."
             />
             <div className="mt-5 grid gap-2 sm:mt-10 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
-              {FEATURES.map(({ icon: Icon, title, body }) => (
+              {FEATURES.map(({ icon, tone, title, body }) => (
                 <div key={title} className="flex gap-3 rounded-[18px] border border-b2-border bg-b2-dark p-3.5 sm:block sm:rounded-[20px] sm:p-6">
-                  <span className="grid size-10 flex-none place-items-center rounded-xl bg-b2-pine text-b2-meadow sm:size-12 sm:rounded-2xl">
-                    <Icon size={22} strokeWidth={1.75} />
+                  <span className={`grid size-12 flex-none place-items-center rounded-2xl sm:size-16 ${tone}`}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={`/icons/fluent/${icon}_3d.png`} alt="" width={44} height={44} loading="lazy" className="size-8 sm:size-11" />
                   </span>
                   <div className="min-w-0">
                     <h3 className="text-[16px] font-medium leading-snug tracking-[-0.01em] sm:mt-5 sm:text-[20px] md:text-[22px]">{title}</h3>
@@ -470,13 +469,13 @@ export default async function Home() {
               প্রথমবারেই পাস করার লক্ষ্যে, আমরা আছি আপনার পাশে।
             </p>
             <div className="mt-6 flex flex-col justify-center gap-2.5 sm:mt-8 sm:flex-row sm:gap-3">
-              <ButtonLink href="/enroll" size="lg">
+              <ButtonLink href="/enroll" variant="white" size="lg">
                 Join the batch
               </ButtonLink>
-              <a href="/group" className={btn("secondary", "lg", "!border-[#25D366] !bg-[#25D366] !text-white hover:!bg-[#1ebe5b]")}>
+              <a href="/group" className={btn("secondary", "lg", "!border-white/30 !bg-white/10 !text-white hover:!bg-white/20")}>
                 <WhatsAppIcon size={20} /> Join our WhatsApp group
               </a>
-              <ButtonLink href={waLink(s.whatsapp_number, "Hi, I have a question about Project BMDC.")} external variant="secondary" size="lg">
+              <ButtonLink href={waLink(s.whatsapp_number, "Hi, I have a question about Project BMDC.")} external variant="secondary" size="lg" className="!border-white/30 !text-white hover:!bg-white/10">
                 <MessageCircle size={18} /> Ask on WhatsApp
               </ButtonLink>
             </div>

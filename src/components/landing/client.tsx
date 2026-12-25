@@ -111,7 +111,7 @@ export function Header({ workshopAt }: { workshopAt: string }) {
           <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
             <ThemeToggle />
             {signedIn ? (
-              <Link href="/dashboard" className={btn("primary", "sm", "md:min-h-11 md:px-5")}>
+              <Link href="/dashboard" className={btn("primary", "sm", "!bg-b2-flash !text-b2-black hover:!opacity-90 md:min-h-11 md:px-5")}>
                 My profile
               </Link>
             ) : (
@@ -121,7 +121,7 @@ export function Header({ workshopAt }: { workshopAt: string }) {
                     Log in
                   </Link>
                 </span>
-                <Link href="/signup" className={btn("primary", "sm", "px-3.5 sm:px-4 md:min-h-11 md:px-5")}>
+                <Link href="/signup" className={btn("primary", "sm", "!bg-b2-flash !text-b2-black hover:!opacity-90 px-3.5 sm:px-4 md:min-h-11 md:px-5")}>
                   Join free
                 </Link>
               </>
@@ -153,12 +153,12 @@ export function Header({ workshopAt }: { workshopAt: string }) {
             ))}
             <div className="mt-8 grid gap-3">
               {signedIn ? (
-                <Link href="/dashboard" className={btn("primary", "lg")}>
+                <Link href="/dashboard" className={btn("primary", "lg", "!bg-b2-flash !text-b2-black hover:!opacity-90")}>
                   My profile
                 </Link>
               ) : (
                 <>
-                  <Link href="/signup" className={btn("primary", "lg")}>
+                  <Link href="/signup" className={btn("primary", "lg", "!bg-b2-flash !text-b2-black hover:!opacity-90")}>
                     Sign up free
                   </Link>
                   <Link href="/login" className={btn("secondary", "lg")}>
@@ -205,7 +205,7 @@ export function MobileCtaBar({ price, whatsapp }: { price: number; whatsapp: str
           <p className="text-lg font-semibold">{taka(price)}</p>
           <p className="text-xs text-b2-pistachio">Online · April 2027 batch</p>
         </div>
-        <Link href="/enroll" className={btn("primary", "md", "ml-auto flex-1")}>
+        <Link href="/enroll" className={btn("primary", "md", "!bg-b2-flash !text-b2-black hover:!opacity-90 ml-auto flex-1")}>
           Join now
         </Link>
         <a
