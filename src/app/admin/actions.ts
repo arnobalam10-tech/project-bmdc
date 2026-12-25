@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireAdmin, VIEW_AS_COOKIE } from "@/lib/access";
+import { requireAdmin, requireStaff, VIEW_AS_COOKIE } from "@/lib/access";
 import { cookies } from "next/headers";
 import { after } from "next/server";
 import { endOfDhakaDay } from "@/lib/format";
@@ -203,8 +203,9 @@ export async function deleteSession(fd: FormData) {
 /* ───────── recordings ───────── */
 
 export async function saveRecording(fd: FormData) {
-  const { supabase } = await requireAdmin();
+  const { supabase, isAdmin } = await requireStaff();
   const id = str(fd, "id");
+  if (id && !isAdmin) redirect("/admin/recordings"); // staff can add, not edit
   const row = {
     chapter_id: str(fd, "chapter_id") === "none" ? null : str(fd, "chapter_id"),
     title: str(fd, "title"),
@@ -254,7 +255,7 @@ export async function createNote(input: {
   is_free_sample: boolean;
   sort: number;
 }) {
-  const { supabase } = await requireAdmin();
+  const { supabase } = await requireStaff();
   const { error } = await supabase.from("notes").insert(input);
   if (error) return { error: error.message };
   revalidatePath("/admin/notes");
@@ -308,7 +309,7 @@ export async function publishMockResults(fd: FormData) {
 
 /** Admins: preview the student side as a paid or free student ("admin" turns the preview off). */
 export async function setViewAs(fd: FormData) {
-  await requireAdmin();
+  await requireStaff();
   const v = str(fd, "view");
   const jar = await cookies();
   if (v === "paid" || v === "free") jar.set(VIEW_AS_COOKIE, v, { path: "/", httpOnly: true, sameSite: "lax", maxAge: 60 * 60 * 24 * 30 });

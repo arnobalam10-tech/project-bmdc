@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { requireAdmin } from "@/lib/access";
+import { requireStaff } from "@/lib/access";
 import { Alert, Card, EmptyState, PageHeader } from "@/components/ui/primitives";
 import { SubmitButton } from "@/components/ui/client";
 import { ConfirmButton, FlagToggle } from "@/components/admin/ConfirmButton";
@@ -57,7 +57,7 @@ function RecordingForm({ r, chapters }: { r?: R; chapters: Ch[] }) {
 }
 
 export default async function RecordingsAdmin() {
-  const { supabase } = await requireAdmin();
+  const { supabase, isAdmin } = await requireStaff();
   const [{ data: recs }, { data: chs }] = await Promise.all([
     supabase.from("recordings").select("*").order("sort"),
     supabase.from("chapters").select("id,name,sort,class_codes,subjects(name)").order("sort"),
@@ -84,7 +84,14 @@ export default async function RecordingsAdmin() {
         <EmptyState title="No recordings yet." />
       ) : (
         <ul className="space-y-3">
-          {rows.map((r) => (
+          {rows.map((r) => !isAdmin ? (
+            <li key={r.id} className="rounded-[20px] border border-b2-border bg-b2-dark px-4 py-3 sm:px-5">
+              <span className="block font-medium">{r.title}</span>
+              <span className="block text-xs text-b2-pistachio">
+                {r.chapter_id ? chName.get(r.chapter_id) : "Start here"} {r.class_code ? `· ${r.class_code}` : ""}
+              </span>
+            </li>
+          ) : (
             <li key={r.id}>
               <details className="rounded-[20px] border border-b2-border bg-b2-dark">
                 <summary className="flex min-h-16 cursor-pointer list-none flex-wrap items-center gap-3 px-4 py-3 sm:px-5 [&::-webkit-details-marker]:hidden">

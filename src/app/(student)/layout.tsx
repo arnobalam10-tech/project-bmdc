@@ -6,11 +6,10 @@ import { BottomTabs, MobileTopBar, Sidebar, STUDENT_NAV } from "@/components/app
 import { setViewAs } from "@/app/admin/actions";
 
 export default async function StudentLayout({ children }: { children: React.ReactNode }) {
-  const { user, profile, viewAs } = await requireUser();
+  const { profile, viewAs, isStaff } = await requireUser();
   if (!profile.phone && profile.role !== "admin") redirect("/onboarding");
   const isAdmin = profile.role === "admin";
-  // shows the "Admin panel" link without any admin rights: /admin sends non-admins to their own dashboard
-  const showAdminLink = isAdmin || user.app_metadata?.admin_label === true;
+  const showAdminLink = isAdmin || isStaff;
 
   return (
     <div className="flex min-h-dvh">
@@ -31,7 +30,7 @@ export default async function StudentLayout({ children }: { children: React.Reac
             </>
           }
         />
-        {isAdmin && (
+        {showAdminLink && (
           <div className="flex flex-wrap items-center justify-center gap-2 border-b border-b2-border bg-b2-dark px-4 py-2 text-sm">
             <span className="text-b2-pistachio">View student side as</span>
             {(
@@ -40,7 +39,9 @@ export default async function StudentLayout({ children }: { children: React.Reac
                 ["paid", "Paid student"],
                 ["free", "Free student"],
               ] as const
-            ).map(([v, label]) => (
+            )
+              .filter(([v]) => isAdmin || v !== "admin")
+              .map(([v, label]) => (
               <form key={v} action={setViewAs}>
                 <input type="hidden" name="view" value={v} />
                 <button

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { requireAdmin } from "@/lib/access";
+import { requireStaff } from "@/lib/access";
 import { Card, EmptyState, PageHeader } from "@/components/ui/primitives";
 import { ConfirmButton, FlagToggle } from "@/components/admin/ConfirmButton";
 import { NoteUploader } from "@/components/admin/NoteUploader";
@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Notes" };
 type N = { id: string; title: string; subject_id: string; page_count: number | null; size_bytes: number | null; is_free_sample: boolean; published: boolean };
 
 export default async function NotesAdmin() {
-  const { supabase } = await requireAdmin();
+  const { supabase, isAdmin } = await requireStaff();
   const [{ data: notes }, { data: subs }] = await Promise.all([
     supabase.from("notes").select("*").order("sort"),
     supabase.from("subjects").select("id,name").order("sort"),
@@ -39,6 +39,8 @@ export default async function NotesAdmin() {
                   {subjectName.get(n.subject_id)} · {n.page_count ?? "?"} pages · {n.size_bytes ? `${(n.size_bytes / 1048576).toFixed(1)} MB` : ""}
                 </span>
               </span>
+              {isAdmin && (
+              <>
               <form action={toggleFlag}>
                 <input type="hidden" name="table" value="notes" />
                 <input type="hidden" name="field" value="is_free_sample" />
@@ -59,6 +61,8 @@ export default async function NotesAdmin() {
                   Delete
                 </ConfirmButton>
               </form>
+              </>
+              )}
             </li>
           ))}
         </ul>

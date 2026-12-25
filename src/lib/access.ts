@@ -41,22 +41,32 @@ export const requireUser = cache(async () => {
   const { data: profile } = await supabase.from("profiles").select("*").eq("id", user.id).single<Profile>();
   if (!profile) redirect("/login");
   let status = accessStatus(profile);
-  // admins can preview the student side as a paid or a free student (screens only; the database still treats them as admin)
-  let viewAs: "admin" | "paid" | "free" = "admin";
-  if (profile.role === "admin") {
+  // staff: a student account that may also upload recordings and notes (no other admin rights)
+  const isStaff = profile.role !== "admin" && user.app_metadata?.admin_label === true;
+  // admins and staff can preview the student side as a paid or a free student (screens only; database rights don't change)
+  let viewAs: "admin" | "paid" | "free" = isStaff ? "paid" : "admin";
+  if (profile.role === "admin" || isStaff) {
     const v = (await cookies()).get(VIEW_AS_COOKIE)?.value;
     if (v === "paid" || v === "free") {
       viewAs = v;
       status = v;
     }
   }
-  return { supabase, user, profile, status, full: hasFullAccess(status), viewAs };
+  return { supabase, user, profile, status, full: hasFullAccess(status), viewAs, isStaff };
 });
 
 export const VIEW_AS_COOKIE = "bmdc_view_as";
 
 export const requireAdmin = cache(async () => {
   const ctx = await requireUser();
-  if (ctx.profile.role !== "admin") redirect("/dashboard");
+  if (ctx.profile.role !== "admin") redirect(ctx.isStaff ? "/admin/recordings" : "/dashboard");
   return ctx;
+});
+
+/** Admins, plus staff (recordings and notes only). */
+export const requireStaff = cache(async () => {
+  const ctx = await requireUser();
+  const isAdmin = ctx.profile.role === "admin";
+  if (!isAdmin && !ctx.isStaff) redirect("/dashboard");
+  return { ...ctx, isAdmin };
 });

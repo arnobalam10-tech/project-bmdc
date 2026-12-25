@@ -49,6 +49,9 @@ export const ADMIN_NAV: Item[] = [
   { href: "/admin/settings", label: "Settings", icon: Settings },
 ];
 
+/** Staff (not full admins) see only these. */
+export const STAFF_NAV: Item[] = ADMIN_NAV.filter((i) => i.href === "/admin/recordings" || i.href === "/admin/notes");
+
 function isActive(path: string, href: string) {
   if (href === "/admin" || href === "/dashboard") return path === href;
   return path === href || path.startsWith(href + "/");
@@ -211,11 +214,11 @@ export function MobileTopBar({ items, right }: { items: Item[]; right?: React.Re
   );
 }
 
-export function AdminMobileMenu() {
+export function AdminMobileMenu({ items = ADMIN_NAV }: { items?: Item[] }) {
   const path = usePathname();
   return (
     <div className="-mx-4 mb-5 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:hidden">
-      {ADMIN_NAV.map(({ href, label }) => (
+      {items.map(({ href, label }) => (
         <Link
           key={href}
           href={href}
