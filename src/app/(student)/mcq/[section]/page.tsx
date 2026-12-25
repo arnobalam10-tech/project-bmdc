@@ -23,12 +23,14 @@ export default async function SectionPage({ params }: { params: Promise<{ sectio
   if (!(section in TITLES)) notFound();
   const kind = section as keyof typeof TITLES;
   const { supabase, profile, full } = await requireUser();
-  const [sets, s, allSets, { count: totalQ }] = await Promise.all([
+  const [sets, s, allSets, { count: totalQ }, { data: progress }] = await Promise.all([
     loadSets(supabase, kind),
     getSettings(),
     full ? Promise.resolve([]) : loadSets(supabase),
     full ? Promise.resolve({ count: 0 }) : supabase.from("questions").select("id", { count: "exact", head: true }).not("ext_id", "like", "mock-%"),
+    supabase.rpc("get_set_progress"),
   ]);
+  const doneOf = new Map(((progress ?? []) as { set_id: string; done: number }[]).map((p) => [p.set_id, p.done]));
   const freeQ = full ? 0 : await freeQuestionCount(supabase, allSets);
   const enroll = <EnrollButton s={s} email={profile.email ?? ""} className={btn("primary", "sm")} />;
 
@@ -50,7 +52,7 @@ export default async function SectionPage({ params }: { params: Promise<{ sectio
             <h2 className="mb-3 text-sm font-semibold uppercase tracking-[0.14em] text-b2-caribbean">{subject}</h2>
             <ul className="space-y-3">
               {list.map((st) => (
-                <SetRow key={st.id} set={st} full={full} enroll={enroll} />
+                <SetRow key={st.id} set={st} full={full} enroll={enroll} done={doneOf.get(st.id) ?? 0} />
               ))}
             </ul>
           </section>
@@ -61,7 +63,7 @@ export default async function SectionPage({ params }: { params: Promise<{ sectio
     body = (
       <ul className="space-y-3">
         {sets.map((st) => (
-          <SetRow key={st.id} set={st} full={full} enroll={enroll} />
+          <SetRow key={st.id} set={st} full={full} enroll={enroll} done={doneOf.get(st.id) ?? 0} />
         ))}
       </ul>
     );

@@ -2,6 +2,7 @@ import { Lock, Sparkles, Timer } from "lucide-react";
 import { startAttempt } from "@/app/(student)/mcq/actions";
 import { SubmitButton } from "@/components/ui/client";
 import { Pill } from "@/components/ui/primitives";
+import { SetProgress } from "./SetProgress";
 
 export type SetSummary = {
   id: string;
@@ -37,7 +38,7 @@ export function setAccess(set: Pick<SetSummary, "is_free_sample" | "free_count" 
   return freeN > 0 ? { mode: "preview" as const, freeN } : { mode: "locked" as const, freeN: 0 };
 }
 
-export function SetRow({ set, full, enroll }: { set: SetSummary; full: boolean; enroll: React.ReactNode }) {
+export function SetRow({ set, full, enroll, done }: { set: SetSummary; full: boolean; enroll: React.ReactNode; done: number }) {
   const access = setAccess(set, full);
   const minutes =
     access.mode === "preview" ? Math.max(1, Math.ceil((set.duration_min * access.freeN) / Math.max(set.count, 1))) : set.duration_min;
@@ -68,6 +69,8 @@ export function SetRow({ set, full, enroll }: { set: SetSummary; full: boolean; 
           · <Timer size={14} className="inline -translate-y-px" /> {minutes} min
           {set.best !== null && <span className="ml-2 text-b2-caribbean">Best {set.best}%</span>}
         </p>
+        {/* not for a locked set, or a mock whose answers aren't out yet */}
+        {access.mode !== "locked" && !(set.hide_results && !set.results_published) && <SetProgress done={done} total={set.count} />}
       </div>
       {set.opens_at && new Date(set.opens_at).getTime() > Date.now() ? (
         <span className="rounded-full border border-b2-border px-3.5 py-2 text-center text-sm font-medium text-b2-pistachio">
