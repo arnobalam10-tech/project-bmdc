@@ -25,7 +25,7 @@ export function DownloadNote({ path, title, className = "", labelled = false }: 
       title="Download PDF"
       disabled={saving}
       onClick={download}
-      className={labelled ? btn("primary", "sm", `flex-none !bg-[#17876D] !text-white hover:!bg-[#095544] disabled:opacity-60 min-h-8 px-3 text-[13px] !gap-1.5 ${className}`) : `pressable grid flex-none place-items-center text-b2-meadow disabled:opacity-50 ${className}`}
+      className={labelled ? btn("primary", "sm", `flex-none !bg-black !text-white hover:!bg-[#14201e] [[data-theme=light]_&]:!bg-[#17876D] [[data-theme=light]_&]:hover:!bg-[#095544] disabled:opacity-60 min-h-8 px-3 text-[13px] !gap-1.5 ${className}`) : `pressable grid flex-none place-items-center text-b2-meadow disabled:opacity-50 ${className}`}
     >
       <Download size={labelled ? 14 : 18} />
       {labelled && "Download"}
