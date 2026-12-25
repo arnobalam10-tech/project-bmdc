@@ -94,9 +94,18 @@ export default async function Home() {
               A 4-month online course for doctors who studied MBBS abroad. {isPast(s.batch_start) ? "Started" : "Starts"}{" "}
               <strong className="font-semibold text-b2-flash">{fmtDate(s.batch_start, { year: undefined })}</strong>.
             </p>
-            <div className="mx-auto mt-5 grid max-w-[420px] gap-2.5 sm:mt-8 sm:flex sm:max-w-none sm:justify-center sm:gap-3">
+            <div className="mx-auto mt-5 grid max-w-[420px] gap-2.5 sm:mt-8 sm:gap-3">
               <ButtonLink href="/enroll" variant="white" size="lg">
                 Join the batch · {taka(s.offer_price)} <ArrowRight size={18} />
+              </ButtonLink>
+              <ButtonLink
+                href={waLink(s.whatsapp_number, "Hi, I have a question about the Project BMDC online course.")}
+                external
+                variant="secondary"
+                size="lg"
+                className="!border-white/30 !text-white hover:!bg-white/10"
+              >
+                <MessageCircle size={18} /> Ask on WhatsApp
               </ButtonLink>
               <a
                 href="/group"

@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
+import { MessageCircle } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { accessStatus, type Profile } from "@/lib/access";
 import { getSettings } from "@/lib/settings";
 import { taka } from "@/lib/format";
+import { waLink } from "@/lib/site";
 import { Alert } from "@/components/ui/primitives";
+import { ButtonLink } from "@/components/ui/Button";
 import { PixelEvent } from "@/components/app/MetaPixel";
 import { COURSE } from "@/lib/pixel";
 import { OrderForm } from "./OrderForm";
@@ -65,7 +68,15 @@ export default async function EnrollPage() {
           <h1 className="mt-2 text-[28px] font-semibold leading-[1.1] tracking-[-0.03em] md:text-[38px]">
             Order the course. <em className="hl">{taka(s.offer_price)}</em>
           </h1>
-          <p className="mb-5 mt-2 text-[15px] text-b2-pistachio">No account needed. Takes about a minute.</p>
+          <p className="mt-2 text-[15px] text-b2-pistachio">No account needed. Takes about a minute.</p>
+          <ButtonLink
+            href={waLink(s.whatsapp_number, "Hi, I have a question before joining Project BMDC.")}
+            external
+            variant="secondary"
+            className="mb-5 mt-3 w-full sm:w-auto"
+          >
+            <MessageCircle size={18} /> Ask on WhatsApp
+          </ButtonLink>
 
           {rejected && (
             <div className="mb-5">
