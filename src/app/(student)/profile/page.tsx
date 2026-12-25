@@ -5,7 +5,7 @@ import { requireUser } from "@/lib/access";
 import { fmtDate, hours } from "@/lib/format";
 import { Card, EmptyState, PageHeader, Pill, StatTile } from "@/components/ui/primitives";
 import { btn } from "@/components/ui/Button";
-import { fmtMcq, STATEMENTS_PER_MCQ } from "@/lib/analysis";
+import { fmtMcq, mcqWord, STATEMENTS_PER_MCQ } from "@/lib/analysis";
 import { signOut } from "@/app/(auth)/actions";
 import { ProfileForm } from "./ProfileForm";
 import ScoreChartLoader from "./chart";
@@ -92,7 +92,7 @@ export default async function ProfilePage() {
                   <div className="mb-1.5 flex justify-between text-sm">
                     <span>{x.subject}</span>
                     <span className="tabular text-b2-pistachio">
-                      {x.accuracy}% · {fmtMcq(x.answered / STATEMENTS_PER_MCQ)} MCQs
+                      {x.accuracy}% · {fmtMcq(x.answered / STATEMENTS_PER_MCQ)} {mcqWord(x.answered / STATEMENTS_PER_MCQ)}
                     </span>
                   </div>
                   <div className="h-2.5 overflow-hidden rounded-full bg-b2-pine">

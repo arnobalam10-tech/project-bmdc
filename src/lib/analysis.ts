@@ -5,6 +5,9 @@
 
 export const STATEMENTS_PER_MCQ = 4;
 
+/** "MCQ" for exactly one or less, "MCQs" above that. */
+export const mcqWord = (n: number) => (n > 1 ? "MCQs" : "MCQ");
+
 /** 1.25, 2, 0.5: at most two decimals, no trailing zeros. */
 export const fmtMcq = (n: number) => String(Math.round(n * 100) / 100);
 

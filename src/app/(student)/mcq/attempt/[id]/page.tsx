@@ -11,7 +11,7 @@ import { BackLink } from "@/components/app/BackLink";
 import { LockedQuestions } from "@/components/mcq/LockedQuestions";
 import { getSettings } from "@/lib/settings";
 import { btn } from "@/components/ui/Button";
-import { analysisGroup, fmtMcq, STATEMENTS_PER_MCQ } from "@/lib/analysis";
+import { analysisGroup, fmtMcq, mcqWord, STATEMENTS_PER_MCQ } from "@/lib/analysis";
 import { startAttempt } from "../../actions";
 import { SubmitButton } from "@/components/ui/client";
 
@@ -89,7 +89,7 @@ export default async function AttemptPage({ params }: { params: Promise<{ id: st
         </p>
         <p className="mt-2 text-lg">{pct}% · {negative ? "RQE marking" : "no negative marking"}</p>
         <div className="mt-6 flex flex-wrap justify-center gap-2 text-sm">
-          <span className="rounded-full bg-b2-black/50 px-3 py-1.5">✓ {fmtMcq((a.n_correct ?? 0) / STATEMENTS_PER_MCQ)} MCQs correct</span>
+          <span className="rounded-full bg-b2-black/50 px-3 py-1.5">✓ {fmtMcq((a.n_correct ?? 0) / STATEMENTS_PER_MCQ)} {mcqWord((a.n_correct ?? 0) / STATEMENTS_PER_MCQ)} correct</span>
           <span className="rounded-full bg-b2-black/50 px-3 py-1.5">✗ {fmtMcq((a.n_wrong ?? 0) / STATEMENTS_PER_MCQ)} wrong</span>
           <span className="rounded-full bg-b2-black/50 px-3 py-1.5">○ {fmtMcq((a.n_blank ?? 0) / STATEMENTS_PER_MCQ)} blank</span>
           {a.mode === "exam" && <span className="rounded-full bg-b2-black/50 px-3 py-1.5">{used} min used</span>}
@@ -158,7 +158,7 @@ export default async function AttemptPage({ params }: { params: Promise<{ id: st
                     <p className="mt-1 font-medium leading-snug">{k}</p>
                     <p className="tabular mt-2 text-2xl font-semibold text-b2-warning">{pctOf(v)}%</p>
                     <p className="tabular text-xs text-b2-pistachio">
-                      {fmtMcq(v.c)} of {fmtMcq(v.t)} MCQs right
+                      {fmtMcq(v.c)} of {fmtMcq(v.t)} {mcqWord(v.t)} right
                     </p>
                   </li>
                 ))}
