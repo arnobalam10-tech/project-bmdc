@@ -1,4 +1,5 @@
 import { CLASS_SCHEDULE } from "@/lib/schedule";
+import { SwipeRow } from "./SwipeRow";
 
 const TONE: Record<string, string> = {
   Medicine: "bg-[#2CC295]",
@@ -21,21 +22,12 @@ function weeks() {
   return out;
 }
 
-/** Swipeable week-by-week outline: one row of snap-scrolling cards, so phones swipe instead of scroll. */
+/** Week-by-week outline as one row of cards (see SwipeRow). */
 export function CourseOutline() {
   const list = weeks();
   return (
     <div className="mt-5 sm:mt-10">
-      <div className="mb-3 flex items-center justify-between gap-3 text-[13px] text-b2-pistachio">
-        <span>16 weeks · 50 live classes · 3 a week</span>
-        <span className="flex items-center gap-1 font-medium text-b2-caribbean">
-          Swipe <span aria-hidden>→</span>
-        </span>
-      </div>
-      <ol
-        className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-3 [scrollbar-width:none] sm:-mx-6 sm:scroll-px-6 sm:px-6 [&::-webkit-scrollbar]:hidden"
-        aria-label="Course outline, week by week"
-      >
+      <SwipeRow label="16 weeks · 50 live classes · 3 a week" listLabel="Course outline, week by week">
         {list.map((w) => (
           <li
             key={w.week}
@@ -65,7 +57,7 @@ export function CourseOutline() {
             </ul>
           </li>
         ))}
-      </ol>
+      </SwipeRow>
     </div>
   );
 }
