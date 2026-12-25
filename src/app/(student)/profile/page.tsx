@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Flame, Laptop, Trophy } from "lucide-react";
+import { Flame, Trophy } from "lucide-react";
 import { requireUser } from "@/lib/access";
 import { fmtDate } from "@/lib/format";
 import { Card, EmptyState, PageHeader, Pill, StatTile } from "@/components/ui/primitives";
@@ -27,10 +27,9 @@ type Stats = {
 
 export default async function ProfilePage() {
   const { supabase, profile, status } = await requireUser();
-  const [{ data: statsData }, { data: courseData }, { data: device }] = await Promise.all([
+  const [{ data: statsData }, { data: courseData }] = await Promise.all([
     supabase.rpc("get_my_stats"),
     supabase.rpc("get_course_progress"),
-    supabase.from("devices").select("user_agent,bound_at").order("bound_at").limit(1).maybeSingle(),
   ]);
   const st = (statsData ?? {}) as Partial<Stats>;
   const statusPill =
@@ -43,8 +42,6 @@ export default async function ProfilePage() {
     ) : (
       <Pill tone="stone">Free account</Pill>
     );
-  const ua = device?.user_agent ?? "";
-  const deviceName = /iphone|ipad/i.test(ua) ? "iPhone / iPad" : /android/i.test(ua) ? "Android phone" : /mac/i.test(ua) ? "Mac" : /windows/i.test(ua) ? "Windows PC" : ua ? "This browser" : "—";
 
   return (
     <div className="space-y-6">
@@ -61,10 +58,6 @@ export default async function ProfilePage() {
           </div>
           {statusPill}
         </div>
-        <p className="mt-4 flex items-center gap-2 text-sm text-b2-pistachio">
-          <Laptop size={16} /> Signed-in device: <span className="text-b2-flash">{deviceName}</span>
-          {device?.bound_at && <span>· since {fmtDate(device.bound_at)}</span>}
-        </p>
       </Card>
 
       {courseData && <CourseProgress stats={courseData as CourseStats} />}
