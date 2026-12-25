@@ -78,6 +78,7 @@ export function CourseProgress({ stats, accuracy }: { stats: CourseStats; accura
   return (
     <section className="rounded-[20px] border border-b2-border bg-b2-dark p-4 sm:p-6">
       <p className="font-semibold">Your course progress</p>
+      <p className="mt-1 text-sm text-b2-pistachio">Fill both rings before exam day.</p>
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <Panel
           icon={<CirclePlay size={18} className="text-b2-caribbean" />}
