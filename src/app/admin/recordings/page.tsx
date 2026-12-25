@@ -34,7 +34,7 @@ function RecordingForm({ r, chapters }: { r?: R; chapters: Ch[] }) {
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label className="b2-label">Length (min)</label>
-          <input name="duration_min" type="number" min={0} defaultValue={r ? Math.round(r.duration_sec / 60) : ""} className="b2-input" />
+          <input name="duration_min" type="number" min={1} required defaultValue={r?.duration_sec ? Math.round(r.duration_sec / 60) : ""} className="b2-input" />
         </div>
         <div>
           <label className="b2-label">Order</label>
