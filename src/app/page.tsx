@@ -125,7 +125,7 @@ export default async function Home() {
             <div className="mx-auto mt-3 grid max-w-[320px] grid-cols-2 divide-x divide-b2-flash/15 rounded-2xl border border-b2-flash/15 bg-b2-black/30 py-3 sm:mt-6 sm:max-w-[380px] sm:py-4">
               {[
                 ["50", "live classes"],
-                ["2017–25", "past papers"],
+                ["2017–2026", "past papers"],
               ].map(([n, l]) => (
                 <div key={l}>
                   <p className="tabular text-[19px] font-semibold text-white sm:text-2xl">{n}</p>
