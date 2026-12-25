@@ -1,4 +1,4 @@
-import { Flame, TrendingUp, Trophy, Wrench } from "lucide-react";
+import { ListChecks, TrendingUp, Trophy, Wrench } from "lucide-react";
 import { Ring } from "@/components/app/CourseProgress";
 import { SectionTitle } from "@/components/ui/primitives";
 
@@ -15,9 +15,9 @@ const MOCKS = [38, 45, 43, 56, 61, 70, 78];
 const tone = (p: number) => (p < 60 ? "bg-[#FF8A65]" : p < 75 ? "bg-[#4f8cff]" : "bg-b2-caribbean");
 const card = "rounded-[20px] border border-b2-border bg-b2-dark p-4 sm:p-5";
 
-function Tag({ icon, children, className }: { icon: React.ReactNode; children: React.ReactNode; className: string }) {
+function Tag({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
   return (
-    <span className={`flex items-center gap-2 rounded-full border border-b2-border bg-b2-dark px-3.5 py-2 text-[13px] font-semibold shadow-lg sm:text-sm ${className}`}>
+    <span className="flex items-center justify-center gap-2 rounded-full border border-b2-border bg-b2-dark px-4 py-2.5 text-center text-[13px] font-semibold shadow-lg sm:text-sm">
       {icon}
       {children}
     </span>
@@ -40,10 +40,10 @@ export function ProgressShowcase() {
           sub="Every class you watch and every MCQ you answer is counted on your profile, so you always know where to study."
         />
 
-        <div className="mt-6 flex flex-wrap justify-center gap-2 sm:mt-10">
-          <Tag className="-rotate-2" icon={<Flame size={16} className="text-[#FF8A65]" />}>12-day study streak</Tag>
-          <Tag className="rotate-1" icon={<Trophy size={16} className="text-[#4f8cff]" />}>Mock leaderboard</Tag>
-          <Tag className="-rotate-1" icon={<Wrench size={16} className="text-b2-meadow" />}>Fix your mistakes</Tag>
+        <div className="mt-6 mx-auto grid max-w-[760px] gap-2 sm:mt-10 sm:grid-cols-3">
+          <Tag icon={<ListChecks size={16} className="flex-none text-[#FF8A65]" />}>Practise BMDC-style MCQs</Tag>
+          <Tag icon={<Trophy size={16} className="flex-none text-[#4f8cff]" />}>Mock leaderboard</Tag>
+          <Tag icon={<Wrench size={16} className="flex-none text-b2-meadow" />}>Fix your mistakes</Tag>
         </div>
 
         {/* the picture itself */}
