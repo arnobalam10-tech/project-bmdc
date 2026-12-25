@@ -1,0 +1,28 @@
+-- Profile rings: class time watched and MCQs completed, out of everything in the course.
+create or replace function public.get_course_progress()
+returns jsonb language sql stable security definer set search_path = public as $$
+  with course_q as (
+    select distinct i.question_id from public.question_sets s join public.question_set_items i on i.set_id = s.id
+     where s.published and s.owner_id is null and (s.opens_at is null or s.opens_at <= now())
+  ), done_q as (
+    select distinct aa.question_id from public.attempt_answers aa join public.attempts a on a.id = aa.attempt_id
+     where a.user_id = auth.uid() and aa.answer is not null and (aa.checked or a.submitted_at is not null)
+  ), video as (
+    -- rewatching a class never counts for more than its length
+    select r.duration_sec, least(coalesce(w.seconds_watched, 0), r.duration_sec) watched, coalesce(w.completed, false) completed
+      from public.recordings r
+      left join public.watch_progress w on w.recording_id = r.id and w.user_id = auth.uid()
+     where r.published
+  )
+  select case when auth.uid() is null then null else jsonb_build_object(
+    'video_total_sec', (select coalesce(sum(duration_sec), 0) from video),
+    'video_watched_sec', (select coalesce(sum(watched), 0) from video),
+    'classes_total', (select count(*) from video),
+    'classes_completed', (select count(*) from video where completed),
+    'mcq_total', (select count(*) from course_q),
+    'mcq_done', (select count(*) from course_q join done_q using (question_id))
+  ) end;
+$$;
+
+revoke all on function public.get_course_progress() from public, anon;
+grant execute on function public.get_course_progress() to authenticated;

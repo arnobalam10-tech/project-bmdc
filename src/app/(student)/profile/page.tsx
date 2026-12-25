@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Flame, Laptop, Trophy } from "lucide-react";
 import { requireUser } from "@/lib/access";
-import { fmtDate, hours } from "@/lib/format";
+import { fmtDate } from "@/lib/format";
 import { Card, EmptyState, PageHeader, Pill, StatTile } from "@/components/ui/primitives";
 import { btn } from "@/components/ui/Button";
 import { fmtMcq, mcqWord, STATEMENTS_PER_MCQ } from "@/lib/analysis";
 import { signOut } from "@/app/(auth)/actions";
 import { ProfileForm } from "./ProfileForm";
 import ScoreChartLoader from "./chart";
+import { CourseProgress, type CourseStats } from "@/components/app/CourseProgress";
 
 export const metadata: Metadata = { title: "Profile" };
 
@@ -26,8 +27,9 @@ type Stats = {
 
 export default async function ProfilePage() {
   const { supabase, profile, status } = await requireUser();
-  const [{ data: statsData }, { data: device }] = await Promise.all([
+  const [{ data: statsData }, { data: courseData }, { data: device }] = await Promise.all([
     supabase.rpc("get_my_stats"),
+    supabase.rpc("get_course_progress"),
     supabase.from("devices").select("user_agent,bound_at").order("bound_at").limit(1).maybeSingle(),
   ]);
   const st = (statsData ?? {}) as Partial<Stats>;
@@ -66,9 +68,9 @@ export default async function ProfilePage() {
         </p>
       </Card>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile label="MCQs done" value={st.questions_done ?? 0} hint={accuracy !== null ? `${accuracy}% accuracy` : undefined} />
-        <StatTile label="Hours watched" value={hours(st.watch_seconds ?? 0)} hint={`${st.recordings_completed ?? 0} classes completed`} />
+      {courseData && <CourseProgress stats={courseData as CourseStats} accuracy={accuracy} />}
+
+      <div className="grid grid-cols-2 gap-3">
         <StatTile
           label="Study streak"
           value={
