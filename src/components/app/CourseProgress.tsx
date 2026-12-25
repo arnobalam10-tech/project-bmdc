@@ -59,7 +59,7 @@ function Ring({ id, done, total, from, to, label }: { id: string; done: number; 
   );
 }
 
-function Panel({ icon, title, ring, main, note }: { icon: React.ReactNode; title: string; ring: React.ReactNode; main: string; note: string }) {
+function Panel({ icon, title, ring, main }: { icon: React.ReactNode; title: string; ring: React.ReactNode; main: string | null }) {
   return (
     <div className="flex flex-col items-center rounded-2xl border border-b2-border bg-b2-black/40 p-5 text-center">
       <p className="mb-4 flex items-center gap-2 font-medium">
@@ -67,8 +67,7 @@ function Panel({ icon, title, ring, main, note }: { icon: React.ReactNode; title
         {title}
       </p>
       {ring}
-      <p className="tabular mt-4 text-lg font-semibold">{main}</p>
-      <p className="tabular mt-1 text-sm text-b2-pistachio">{note}</p>
+      {main && <p className="tabular mt-4 text-lg font-semibold">{main}</p>}
     </div>
   );
 }
@@ -76,25 +75,21 @@ function Panel({ icon, title, ring, main, note }: { icon: React.ReactNode; title
 /** The two course-wide rings on the profile page. */
 export function CourseProgress({ stats, accuracy }: { stats: CourseStats; accuracy: number | null }) {
   const { video_total_sec: vt, video_watched_sec: vw, mcq_total: qt, mcq_done: qd } = stats;
-  const done = stats.classes_completed;
   return (
     <section className="rounded-[20px] border border-b2-border bg-b2-dark p-4 sm:p-6">
       <p className="font-semibold">Your course progress</p>
-      <p className="mt-1 text-sm text-b2-pistachio">Fill both rings before exam day.</p>
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <Panel
           icon={<CirclePlay size={18} className="text-b2-caribbean" />}
           title="Classes watched"
           ring={<Ring id="ring-video" done={vw} total={vt} from="var(--color-b2-frog)" to="var(--color-b2-caribbean)" label="Class hours watched" />}
-          main={`${hrs(vw)} of ${hrs(vt)}`}
-          note={vt && vw >= vt ? "Every class watched. Superb!" : `${hrs(Math.max(vt - vw, 0))} to go · ${done} of ${stats.classes_total} classes completed`}
+          main={`${hrs(vw)} watched`}
         />
         <Panel
-          icon={<ListChecks size={18} className="text-b2-warning" />}
+          icon={<ListChecks size={18} className="text-[#4f8cff]" />}
           title="MCQs completed"
-          ring={<Ring id="ring-mcq" done={qd} total={qt} from="var(--color-b2-warning)" to="#ffd978" label="MCQs completed" />}
-          main={`${qd.toLocaleString("en-US")} of ${qt.toLocaleString("en-US")}`}
-          note={qt && qd >= qt ? "Every MCQ done. Superb!" : `${Math.max(qt - qd, 0).toLocaleString("en-US")} to go${accuracy !== null ? ` · ${accuracy}% accuracy` : ""}`}
+          ring={<Ring id="ring-mcq" done={qd} total={qt} from="#4f7dff" to="#38cfe8" label="MCQs completed" />}
+          main={accuracy !== null ? `${accuracy}% accuracy` : null}
         />
       </div>
     </section>
