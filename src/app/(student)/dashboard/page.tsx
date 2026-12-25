@@ -30,7 +30,7 @@ const TILES: Tile[] = [
   { href: "/classes?tab=recorded", title: "Recorded classes", sub: "Rewatch any class", icon: "clapper_board", tone: "bg-[#FF7A90]/12" },
   { href: "/notes", title: "Notes", sub: "Chapter-wise PDF notes", icon: "memo", tone: "bg-[#A98BFF]/12" },
   { href: "/classes", title: "Live classes", sub: "Google Meet links", icon: "video_camera", tone: "bg-[#00DF81]/12" },
-  { href: "/classes?tab=schedule", title: "Course schedule", sub: "48 classes, week by week", icon: "spiral_calendar", tone: "bg-[#4FD1C5]/12" },
+  { href: "/classes?tab=schedule", title: "Course schedule", sub: "50 classes, week by week", icon: "spiral_calendar", tone: "bg-[#4FD1C5]/12" },
   { href: "/leaderboard", title: "Leaderboard", sub: "See where you stand", icon: "trophy", tone: "bg-[#FFB86B]/14" },
 ];
 

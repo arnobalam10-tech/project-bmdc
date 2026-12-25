@@ -27,7 +27,7 @@ export function CourseOutline() {
   return (
     <div className="mt-5 sm:mt-10">
       <div className="mb-3 flex items-center justify-between gap-3 text-[13px] text-b2-pistachio">
-        <span>16 weeks · 48 live classes · 3 a week</span>
+        <span>16 weeks · 50 live classes · 3 a week</span>
         <span className="flex items-center gap-1 font-medium text-b2-caribbean">
           Swipe <span aria-hidden>→</span>
         </span>

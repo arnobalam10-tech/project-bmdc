@@ -41,7 +41,7 @@ const INSTRUCTORS = [
 ];
 
 const FEATURES = [
-  { icon: "video_camera", tone: "bg-[#5B9BFF]/15", title: "Live classes, 3 classes a week", body: "48 structured classes over 16 weeks on Google Meet, from Medicine to Obstetrics." },
+  { icon: "video_camera", tone: "bg-[#5B9BFF]/15", title: "Live classes, 3 classes a week", body: "50 structured classes over 16 weeks on Google Meet, from Medicine to Obstetrics." },
   { icon: "clapper_board", tone: "bg-[#B57BFF]/15", title: "Every class recorded", body: "Missed one? Rewatch any class, chapter by chapter, any time." },
   { icon: "clipboard", tone: "bg-[#FF8A65]/15", title: "All previous BMDC papers", body: "Structured according to the BMDC exam pattern." },
   { icon: "bullseye", tone: "bg-[#FF6B81]/15", title: "Topic-wise MCQ practice", body: "True/False MCQs by chapter. Instant answers and explanations after every question." },
@@ -115,7 +115,7 @@ export default async function Home() {
             </a>
             <div className="mx-auto mt-3 grid max-w-[320px] grid-cols-2 divide-x divide-b2-flash/15 rounded-2xl border border-b2-flash/15 bg-b2-black/30 py-3 sm:mt-6 sm:max-w-[380px] sm:py-4">
               {[
-                ["48", "live classes"],
+                ["50", "live classes"],
                 ["2017–25", "past papers"],
               ].map(([n, l]) => (
                 <div key={l}>
@@ -402,7 +402,7 @@ export default async function Home() {
                 </p>
                 <ul className="mt-5 grid grid-cols-2 gap-x-3 gap-y-2.5 sm:mt-7 sm:gap-x-6 sm:gap-y-3">
                   {[
-                    "48 live classes on Google Meet",
+                    "50 live classes on Google Meet",
                     "Every class recorded",
                     "All previous papers 2017–2026",
                     "Topic-wise MCQs with explanations",

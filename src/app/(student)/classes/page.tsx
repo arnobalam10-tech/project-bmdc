@@ -121,7 +121,7 @@ export default async function ClassesPage({ searchParams }: { searchParams: Prom
       <>
         <PageHeader
           title="Course schedule"
-          sub={`${n} live online classes, 3 a week on Google Meet, 8–10 PM Bangladesh time. April 2027 batch, ${isPast("2026-12-01") ? "started" : "starting"} 1 December.`}
+          sub={`50 live online classes, 3 a week on Google Meet, 8–10 PM Bangladesh time. April 2027 batch, ${isPast("2026-12-01") ? "started" : "starting"} 1 December.`}
         />
         {tabs}
         <div className="space-y-6">
