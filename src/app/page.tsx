@@ -90,7 +90,7 @@ export default async function Home() {
               <em className="hl">in one attempt.</em>
             </h1>
             <p className="mx-auto mt-3 max-w-[640px] text-[15px] leading-relaxed text-b2-flash/80 sm:mt-5 sm:text-[17px] md:text-lg">
-              A 4-month online course for doctors who studied MBBS abroad. Starts{" "}
+              A 4-month online course for doctors who studied MBBS abroad. {isPast(s.batch_start) ? "Started" : "Starts"}{" "}
               <strong className="font-semibold text-b2-flash">{fmtDate(s.batch_start, { year: undefined })}</strong>.
             </p>
             <div className="mx-auto mt-5 grid max-w-[420px] gap-2.5 sm:mt-8 sm:flex sm:max-w-none sm:justify-center sm:gap-3">
@@ -304,7 +304,7 @@ export default async function Home() {
                   Week by week, <em className="hl">start to finish.</em>
                 </>
               }
-              sub={`Medicine first, then Surgery, Basic Sciences, Pediatrics, Gynae and Obs. Every class live on Google Meet and recorded. Starts ${fmtDate(s.batch_start, { year: undefined })}.`}
+              sub={`Medicine first, then Surgery, Basic Sciences, Pediatrics, Gynae and Obs. Every class live on Google Meet and recorded. ${isPast(s.batch_start) ? "Started" : "Starts"} ${fmtDate(s.batch_start, { year: undefined })}.`}
             />
             <CourseOutline />
           </div>
@@ -381,7 +381,7 @@ export default async function Home() {
               eyebrow="One course, one price"
               title={
                 <>
-                  Join the April 2027 batch. <em className="hl">Starts {fmtDate(s.batch_start, { year: undefined })}.</em>
+                  Join the April 2027 batch. <em className="hl">{isPast(s.batch_start) ? "Started" : "Starts"} {fmtDate(s.batch_start, { year: undefined })}.</em>
                 </>
               }
             />

@@ -5,7 +5,7 @@ import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { Pill } from "@/components/ui/primitives";
 import { btn } from "@/components/ui/Button";
 import { waLink, type SiteSettings } from "@/lib/site";
-import { fmtDate, fmtDateTime, taka } from "@/lib/format";
+import { fmtDate, fmtDateTime, taka, isPast } from "@/lib/format";
 
 export const INCLUDED = [
   "48 live classes on Google Meet",
@@ -45,7 +45,7 @@ export function Summary({ s, compact = false }: { s: SiteSettings; compact?: boo
         <B2Mark size={48} decorative />
         <div className="min-w-0 flex-1">
           <p className="truncate font-semibold">BMDC RQE · Online course · April 2027 batch</p>
-          <p className="text-xs text-b2-flash/80">Starts {fmtDate(s.batch_start, { year: undefined })} · access until {fmtDate(s.default_access_end, { year: undefined })}</p>
+          <p className="text-xs text-b2-flash/80">{isPast(s.batch_start) ? "Started" : "Starts"} {fmtDate(s.batch_start, { year: undefined })} · access until {fmtDate(s.default_access_end, { year: undefined })}</p>
         </div>
         <div className="text-right">
           <p className="tabular text-xl font-semibold leading-none">{taka(s.offer_price)}</p>
@@ -74,7 +74,7 @@ export function Summary({ s, compact = false }: { s: SiteSettings; compact?: boo
         ))}
       </ul>
       <div className="mt-6 space-y-1 border-t border-b2-flash/20 pt-4 text-sm text-b2-flash/85">
-        <p>Batch starts {fmtDate(s.batch_start)}</p>
+        <p>Batch {isPast(s.batch_start) ? "started" : "starts"} {fmtDate(s.batch_start)}</p>
         <p>Access until {fmtDate(s.default_access_end)}</p>
       </div>
       <a

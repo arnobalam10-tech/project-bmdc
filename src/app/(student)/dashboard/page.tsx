@@ -7,7 +7,7 @@ import { requireUser } from "@/lib/access";
 import { requestMeta, sendMetaEvent } from "@/lib/meta";
 import { PixelEvent } from "@/components/app/MetaPixel";
 import { getSettings } from "@/lib/settings";
-import { firstName, greeting, taka, fmtDate } from "@/lib/format";
+import { firstName, greeting, taka, fmtDate, isPast } from "@/lib/format";
 import { StatusBanner } from "@/components/app/StatusBanner";
 import { LiveSessionCard, type LiveSession } from "@/components/app/LiveSessionCard";
 import { btn } from "@/components/ui/Button";
@@ -205,7 +205,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       {!full && !pendingOrder && status !== "expired" && status !== "admin" && (
         <div className="flex flex-col gap-3 rounded-[20px] border border-b2-border bg-b2-dark p-4 sm:flex-row sm:items-center sm:p-5">
           <p className="flex-1 text-[15px] text-b2-pistachio">
-            Unlock every class, MCQ and note with the April 2027 batch · {taka(s.offer_price)} · starts{" "}
+            Unlock every class, MCQ and note with the April 2027 batch · {taka(s.offer_price)} · {isPast(s.batch_start) ? "started" : "starts"}{" "}
             {fmtDate(s.batch_start, { year: undefined })}.
           </p>
           <EnrollButton s={s} email={profile.email ?? ""} />

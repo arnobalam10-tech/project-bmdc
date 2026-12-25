@@ -3,7 +3,7 @@ import { MessageCircle } from "lucide-react";
 import type { AccessStatus } from "@/lib/access";
 import type { SiteSettings } from "@/lib/settings";
 import { waLink } from "@/lib/settings";
-import { fmtDate, taka } from "@/lib/format";
+import { fmtDate, taka, isPast } from "@/lib/format";
 import { EnrollButton } from "@/components/enroll/Enroll";
 import { btn } from "@/components/ui/Button";
 
@@ -63,7 +63,7 @@ export function StatusBanner({
       <div className="flex-1">
         <p className="font-semibold">You&apos;re on a free account.</p>
         <p className="mt-0.5 text-[15px] text-b2-pistachio">
-          Join the batch for live classes, every recording, all MCQs and notes. {taka(s.offer_price)}, starts{" "}
+          Join the batch for live classes, every recording, all MCQs and notes. {taka(s.offer_price)}, {isPast(s.batch_start) ? "started" : "starts"}{" "}
           {fmtDate(s.batch_start, { year: undefined })}.
         </p>
       </div>

@@ -121,7 +121,7 @@ export default async function ClassesPage({ searchParams }: { searchParams: Prom
       <>
         <PageHeader
           title="Course schedule"
-          sub={`${n} live online classes, 3 a week on Google Meet, 8–10 PM Bangladesh time. April 2027 batch, starting 1 December.`}
+          sub={`${n} live online classes, 3 a week on Google Meet, 8–10 PM Bangladesh time. April 2027 batch, ${isPast("2026-12-01") ? "started" : "starting"} 1 December.`}
         />
         {tabs}
         <div className="space-y-6">
@@ -254,7 +254,7 @@ export default async function ClassesPage({ searchParams }: { searchParams: Prom
       <PageHeader title="Recorded classes" sub="Every class, chapter by chapter. Rewatch any time." />
       {tabs}
       {recs.length === 0 ? (
-        <EmptyState title="Recordings will appear here after each class." sub={`The batch starts on 1 December. Your first class recording lands right after the first live class.`} />
+        <EmptyState title="Recordings will appear here after each class." sub={`The batch ${isPast("2026-12-01") ? "started" : "starts"} on 1 December. Your first class recording lands right after the first live class.`} />
       ) : (
         <div className="space-y-8">
           {intro.length > 0 && (
