@@ -1,4 +1,6 @@
-import { CirclePlay, ListChecks } from "lucide-react";
+import Link from "next/link";
+import { CirclePlay, ListChecks, Wrench } from "lucide-react";
+import { btn } from "@/components/ui/Button";
 
 export type CourseStats = {
   video_total_sec: number;
@@ -59,7 +61,7 @@ function Ring({ id, done, total, from, to, label }: { id: string; done: number; 
   );
 }
 
-function Panel({ icon, title, ring, main }: { icon: React.ReactNode; title: string; ring: React.ReactNode; main: string | null }) {
+function Panel({ icon, title, ring, main, action }: { icon: React.ReactNode; title: string; ring: React.ReactNode; main: string | null; action?: React.ReactNode }) {
   return (
     <div className="flex flex-col items-center rounded-2xl border border-b2-border bg-b2-black/40 p-5 text-center">
       <p className="mb-4 flex items-center gap-2 font-medium">
@@ -68,6 +70,7 @@ function Panel({ icon, title, ring, main }: { icon: React.ReactNode; title: stri
       </p>
       {ring}
       {main && <p className="tabular mt-4 text-lg font-semibold">{main}</p>}
+      {action && <div className="mt-4 w-full">{action}</div>}
     </div>
   );
 }
@@ -91,6 +94,11 @@ export function CourseProgress({ stats, accuracy }: { stats: CourseStats; accura
           title="MCQs completed"
           ring={<Ring id="ring-mcq" done={qd} total={qt} from="#4f7dff" to="#38cfe8" label="MCQs completed" />}
           main={accuracy !== null ? `${accuracy}% accuracy` : null}
+          action={
+            <Link href="/mistakes" className={btn("secondary", "md", "w-full")}>
+              <Wrench size={16} /> Fix my mistakes
+            </Link>
+          }
         />
       </div>
     </section>
