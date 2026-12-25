@@ -11,6 +11,7 @@ import { BackLink } from "@/components/app/BackLink";
 import { LockedQuestions } from "@/components/mcq/LockedQuestions";
 import { getSettings } from "@/lib/settings";
 import { btn } from "@/components/ui/Button";
+import { analysisGroup, fmtMcq, STATEMENTS_PER_MCQ } from "@/lib/analysis";
 import { startAttempt } from "../../actions";
 import { SubmitButton } from "@/components/ui/client";
 
@@ -54,34 +55,21 @@ export default async function AttemptPage({ params }: { params: Promise<{ id: st
   const max = a.n_questions;
   const score = Number(a.score ?? 0);
   const pct = max ? Math.round((1000 * score) / max) / 10 : 0;
-  // per-statement accuracy by subject and by system (chapter)
-  type Agg = { c: number; w: number; t: number };
-  const bySubject = new Map<string, Agg>();
-  const bySystem = new Map<string, Agg & { subject: string }>();
+  // accuracy counted in MCQs; grouping rules live in lib/analysis
+  type Agg = { c: number; t: number };
+  const groups = new Map<string, Agg>();
   for (const q of d.questions) {
-    const sk = q.subject ?? "Other";
-    const ck = q.chapter ?? sk;
-    const sub = bySubject.get(sk) ?? { c: 0, w: 0, t: 0 };
-    const sys = bySystem.get(ck) ?? { c: 0, w: 0, t: 0, subject: sk };
-    for (const o of q.options) {
-      if (o.is_true === null) continue;
-      sub.t++;
-      sys.t++;
-      if (o.is_correct) {
-        sub.c++;
-        sys.c++;
-      } else if (o.answer !== null) {
-        sub.w++;
-        sys.w++;
-      }
-    }
-    bySubject.set(sk, sub);
-    bySystem.set(ck, sys);
+    const graded = q.options.filter((o) => o.is_true !== null);
+    if (!graded.length) continue;
+    const key = analysisGroup(q.subject, q.chapter);
+    const g = groups.get(key) ?? { c: 0, t: 0 };
+    g.t += 1;
+    g.c += graded.filter((o) => o.is_correct).length / graded.length;
+    groups.set(key, g);
   }
   const pctOf = (v: Agg) => (v.t ? Math.round((100 * v.c) / v.t) : 0);
-  const subjects = [...bySubject.entries()].filter(([, v]) => v.t).sort((x, y) => pctOf(x[1]) - pctOf(y[1]));
-  const systems = [...bySystem.entries()].filter(([, v]) => v.t).sort((x, y) => pctOf(x[1]) - pctOf(y[1]) || y[1].t - x[1].t);
-  const weakest = systems.filter(([, v]) => pctOf(v) < 70).slice(0, 3);
+  const analysis = [...groups.entries()].sort((x, y) => pctOf(x[1]) - pctOf(y[1]) || y[1].t - x[1].t);
+  const weakest = analysis.filter(([, v]) => pctOf(v) < 70).slice(0, 3);
   const mistakeQs = d.questions.filter((q) => q.options.some((o) => o.is_true !== null && !o.is_correct)).length;
   const started = new Date(a.started_at).getTime();
   const used = Math.max(0, Math.round((new Date(a.submitted_at!).getTime() - started) / 60000));
@@ -101,9 +89,9 @@ export default async function AttemptPage({ params }: { params: Promise<{ id: st
         </p>
         <p className="mt-2 text-lg">{pct}% · {negative ? "RQE marking" : "no negative marking"}</p>
         <div className="mt-6 flex flex-wrap justify-center gap-2 text-sm">
-          <span className="rounded-full bg-b2-black/50 px-3 py-1.5">✓ {a.n_correct} correct</span>
-          <span className="rounded-full bg-b2-black/50 px-3 py-1.5">✗ {a.n_wrong} wrong</span>
-          <span className="rounded-full bg-b2-black/50 px-3 py-1.5">○ {a.n_blank} blank</span>
+          <span className="rounded-full bg-b2-black/50 px-3 py-1.5">✓ {fmtMcq((a.n_correct ?? 0) / STATEMENTS_PER_MCQ)} MCQs correct</span>
+          <span className="rounded-full bg-b2-black/50 px-3 py-1.5">✗ {fmtMcq((a.n_wrong ?? 0) / STATEMENTS_PER_MCQ)} wrong</span>
+          <span className="rounded-full bg-b2-black/50 px-3 py-1.5">○ {fmtMcq((a.n_blank ?? 0) / STATEMENTS_PER_MCQ)} blank</span>
           {a.mode === "exam" && <span className="rounded-full bg-b2-black/50 px-3 py-1.5">{used} min used</span>}
         </div>
       </div>
@@ -157,32 +145,27 @@ export default async function AttemptPage({ params }: { params: Promise<{ id: st
         />
       )}
 
-      {!answersHidden && subjects.length > 0 && (
+      {!answersHidden && analysis.length > 0 && (
         <>
           {weakest.length > 0 && (
             <div className="rounded-[20px] border border-b2-warning/40 bg-b2-dark p-5 sm:p-6">
               <p className="font-semibold">Where you are weakest</p>
-              <p className="mt-1 text-sm text-b2-pistachio">Revise these systems first. Accuracy is counted per true/false statement.</p>
+              <p className="mt-1 text-sm text-b2-pistachio">Revise these first. Scores are counted in MCQs (4 statements = 1 MCQ).</p>
               <ol className="mt-4 grid gap-3 sm:grid-cols-3">
                 {weakest.map(([k, v], i) => (
                   <li key={k} className="rounded-2xl border border-b2-border bg-b2-black/40 p-4">
-                    <p className="text-xs uppercase tracking-[0.12em] text-b2-stone">
-                      #{i + 1} · {v.subject}
-                    </p>
+                    <p className="text-xs uppercase tracking-[0.12em] text-b2-stone">#{i + 1}</p>
                     <p className="mt-1 font-medium leading-snug">{k}</p>
                     <p className="tabular mt-2 text-2xl font-semibold text-b2-warning">{pctOf(v)}%</p>
                     <p className="tabular text-xs text-b2-pistachio">
-                      {v.c} of {v.t} right · {v.w} wrong
+                      {fmtMcq(v.c)} of {fmtMcq(v.t)} MCQs right
                     </p>
                   </li>
                 ))}
               </ol>
             </div>
           )}
-          <div className="grid gap-4 lg:grid-cols-2">
-            <AnalysisCard title="By subject" rows={subjects.map(([k, v]) => ({ k, v, p: pctOf(v) }))} />
-            <AnalysisCard title="By system" rows={systems.map(([k, v]) => ({ k, sub: v.subject, v, p: pctOf(v) }))} />
-          </div>
+          <AnalysisCard title="Subject analysis" rows={analysis.map(([k, v]) => ({ k, v, p: pctOf(v) }))} />
           <div className="grid gap-3 sm:grid-cols-2">
             <Link href={`/mcq/attempt/${a.id}/review?show=mistakes`} className={btn("secondary", "lg")}>
               Only my mistakes ({mistakeQs} questions)
@@ -225,22 +208,19 @@ function AnalysisCard({
   rows,
 }: {
   title: string;
-  rows: { k: string; sub?: string; v: { c: number; w: number; t: number }; p: number }[];
+  rows: { k: string; v: { c: number; t: number }; p: number }[];
 }) {
   return (
     <div className="rounded-[20px] border border-b2-border bg-b2-dark p-5 sm:p-6">
       <p className="font-semibold">{title}</p>
-      <p className="mb-4 text-xs text-b2-pistachio">Weakest first · statements right / total</p>
+      <p className="mb-4 text-xs text-b2-pistachio">Weakest first · MCQs right / total</p>
       <ul className="space-y-3">
-        {rows.map(({ k, sub, v, p }) => (
+        {rows.map(({ k, v, p }) => (
           <li key={k}>
             <div className="mb-1 flex justify-between gap-3 text-sm">
-              <span className="min-w-0 truncate">
-                {k}
-                {sub && <span className="text-b2-stone"> · {sub}</span>}
-              </span>
+              <span className="min-w-0 truncate">{k}</span>
               <span className="tabular flex-none text-b2-pistachio">
-                {v.c}/{v.t} ·{" "}
+                {fmtMcq(v.c)}/{fmtMcq(v.t)} ·{" "}
                 <span className={p < 50 ? "text-b2-warning" : p < 70 ? "text-b2-flash" : "text-b2-caribbean"}>{p}%</span>
               </span>
             </div>

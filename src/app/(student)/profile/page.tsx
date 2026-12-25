@@ -5,6 +5,7 @@ import { requireUser } from "@/lib/access";
 import { fmtDate, hours } from "@/lib/format";
 import { Card, EmptyState, PageHeader, Pill, StatTile } from "@/components/ui/primitives";
 import { btn } from "@/components/ui/Button";
+import { fmtMcq, STATEMENTS_PER_MCQ } from "@/lib/analysis";
 import { signOut } from "@/app/(auth)/actions";
 import { ProfileForm } from "./ProfileForm";
 import ScoreChartLoader from "./chart";
@@ -66,7 +67,7 @@ export default async function ProfilePage() {
       </Card>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile label="MCQs done" value={st.questions_done ?? 0} hint={accuracy !== null ? `${accuracy}% statements correct` : undefined} />
+        <StatTile label="MCQs done" value={st.questions_done ?? 0} hint={accuracy !== null ? `${accuracy}% accuracy` : undefined} />
         <StatTile label="Hours watched" value={hours(st.watch_seconds ?? 0)} hint={`${st.recordings_completed ?? 0} classes completed`} />
         <StatTile
           label="Study streak"
@@ -91,7 +92,7 @@ export default async function ProfilePage() {
                   <div className="mb-1.5 flex justify-between text-sm">
                     <span>{x.subject}</span>
                     <span className="tabular text-b2-pistachio">
-                      {x.accuracy}% · {x.answered} statements
+                      {x.accuracy}% · {fmtMcq(x.answered / STATEMENTS_PER_MCQ)} MCQs
                     </span>
                   </div>
                   <div className="h-2.5 overflow-hidden rounded-full bg-b2-pine">
