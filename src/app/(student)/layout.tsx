@@ -6,19 +6,21 @@ import { BottomTabs, MobileTopBar, Sidebar, STUDENT_NAV } from "@/components/app
 import { setViewAs } from "@/app/admin/actions";
 
 export default async function StudentLayout({ children }: { children: React.ReactNode }) {
-  const { profile, viewAs } = await requireUser();
+  const { user, profile, viewAs } = await requireUser();
   if (!profile.phone && profile.role !== "admin") redirect("/onboarding");
   const isAdmin = profile.role === "admin";
+  // shows the "Admin panel" link without any admin rights: /admin sends non-admins to their own dashboard
+  const showAdminLink = isAdmin || user.app_metadata?.admin_label === true;
 
   return (
     <div className="flex min-h-dvh">
-      <Sidebar items={STUDENT_NAV} isAdmin={isAdmin} />
+      <Sidebar items={STUDENT_NAV} isAdmin={showAdminLink} />
       <div className="min-w-0 flex-1">
         <MobileTopBar
           items={STUDENT_NAV}
           right={
             <>
-              {isAdmin && (
+              {showAdminLink && (
                 <Link href="/admin" aria-label="Admin panel" className="grid size-10 place-items-center rounded-full text-b2-meadow">
                   <Shield size={20} />
                 </Link>
